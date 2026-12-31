@@ -22,8 +22,9 @@ const NUS_NOTE = { edot: "נוסח הספרדים ועדות המזרח", ashk: 
 /* one entry for each card: kind says which Hebrew day it belongs to */
 const CARDS = {
   birkot: { title: "ברכות השחר", line: "ממודה אני ועד ברכות התורה", kind: "morning", scene: "sunrise", img: "deadsea", pos: "66% 50%", hero: "הברכות הראשונות של היום. אפשר לומר אותן עוד לפני התפילין.", end: { h: "יום טוב", p: "השמש כבר למעלה.", go: [["tefillin", "לטלית ותפילין"], ["shema", "לשמע ישראל"]] } },
-  tefillin: { title: "טלית ותפילין", line: "צעד אחרי צעד", kind: "morning", scene: "tefillin", img: "tefillin", pos: "62% 30%", end: { h: "התפילין מונחות", p: "עכשיו זה הזמן לשמע ישראל.", go: [["shema", "לשמע ישראל"]] } },
+  tefillin: { title: "טלית ותפילין", line: "צעד אחרי צעד", kind: "morning", scene: "tefillin", img: "tefillin", pos: "62% 30%", end: { h: "התפילין מונחות", p: "עכשיו זה הזמן לשמע ישראל.", go: [["shacharit", "לתפילת שחרית"], ["shema", "לשמע ישראל"]] } },
   shema: { title: "שמע ישראל", line: "שלוש הפרשיות", kind: "morning", scene: "clouds", img: "clouds", pos: "50% 80%", end: { h: "אמת", p: "יום טוב.", go: [["birkot", "לברכות השחר"]] } },
+  shacharit: { title: "שחרית", line: "עד סוף העמידה, חול", kind: "shacharit", scene: "sunrise", img: "deadsea", pos: "50% 62%", today: 1, end: { h: "סוף העמידה", p: "כאן נעצר הסידור בינתיים. תחנון, אשרי ובא לציון, שיר של יום ועלינו אומרים מסידור אחר, וכך גם הלל, קריאת התורה ומוסף." } },
   mincha: { title: "מנחה", line: "תפילת אחר הצהריים, חול", kind: "mincha", scene: "sunset", img: "sunset", pos: "30% 50%", hero: "כמה דקות של שקט באמצע היום.", today: 1, end: { h: "ערב טוב", p: "השמש יורדת לאט.", go: [["arvit", "לתפילת ערבית"]] } },
   arvit: { title: "ערבית", line: "תפילת הערב, חול", kind: "arvit", scene: "night", img: "night", pos: "50% 0%", hero: "היום נגמר, והכוכבים יוצאים.", today: 1, end: { h: "לילה טוב", p: "הכוכבים כולם כאן." } },
   mazon: { title: "ברכת המזון", line: "אחרי סעודה עם לחם", kind: "meal", scene: "wheat", img: "wheat", pos: "50% 60%", today: 1, end: { h: "לבריאות", p: "ברכת המזון הסתיימה." } },
@@ -34,7 +35,7 @@ const CARDS = {
 /* names of the day's additions, for the line at the top of a prayer and for its sheet */
 const NAMES = { geshem: "משיב הרוח", matar: "טל ומטר", rc: "ראש חודש", pesach: "חול המועד פסח", sukkot: "חול המועד סוכות", chanuka: "חנוכה", purim: "פורים", ayt: "עשרת ימי תשובה", fast: "תענית ציבור", av9: "תשעה באב", notach: "בלי תחנון", motz: "מוצאי שבת",
   shab: "שבת", pesachD: "פסח", sukkotD: "סוכות", shavuot: "שבועות", rh: "ראש השנה", shmini: "שמיני עצרת" };
-const CHOICES = { mincha: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9", "notach"], arvit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "motz"], meal: ["shab", "rc", "pesachD", "shavuot", "sukkotD", "shmini", "rh", "chanuka", "purim"] };
+const CHOICES = { shacharit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9"], mincha: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9", "notach"], arvit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "motz"], meal: ["shab", "rc", "pesachD", "shavuot", "sukkotD", "shmini", "rh", "chanuka", "purim"] };
 
 /* ---------- small helpers ---------- */
 const app = document.getElementById("app"), live = document.getElementById("live"), sheet = document.getElementById("sheet");
@@ -124,7 +125,7 @@ function tefillinNote(d) {
 /* a line at the top of a prayer that does not fit the day */
 function aside(id, h) {
   if (id === "tefillin") return tefillinNote(now()) && tefillinNote(now()) + ".";
-  if (id !== "mincha" && id !== "arvit" || !holyName(h)) return "";
+  if (!["shacharit", "mincha", "arvit"].includes(id) || !holyName(h)) return "";
   return `${CAL.name(h)} הוא ${holyName(h)}, וכאן נמצאת תפילת יום חול בלבד.`;
 }
 let seenLine = false;
@@ -158,16 +159,16 @@ function home() {
   const tick = (id, txt) => said.includes(id) ? '<span class="said">נאמר היום ✓</span>' : txt;
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
   const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
-  const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => x !== first);
+  const rest = ["birkot", "tefillin", "shacharit", "shema", "mincha", "arvit"].filter(x => x !== first);
   app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
     <div class="hero"><a href="#${first}">
         <span class="pic"><img src="img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
         <div class="main"><div class="top">${hello(d.getHours())}, ${week}, ${CAL.name(h)}</div><h1 tabindex="-1">${C.title}</h1>
           <p>${tick(first, C.hero)}</p><span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span></div></a>
       <div class="nus">${nusLine(!chosen && !seenLine)}</div></div>
-    ${holy ? `<p class="notice">${holy} מנחה וערבית כאן הן של יום חול, ותפילות השבת והחג לא נמצאות בעמוד.</p>` : ""}
+    ${holy ? `<p class="notice">${holy} שחרית, מנחה וערבית כאן הן של יום חול, ותפילות השבת והחג לא נמצאות בעמוד.</p>` : ""}
     <h2 class="sec">תפילות היום</h2>
-    <div class="cards">${rest.map(x => card(x)).join("")}</div>
+    <div class="cards">${rest.map(x => card(x, x === "shacharit" ? "wide" : "")).join("")}</div>
     <h2 class="sec">ברכות</h2>
     <div class="cards">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
@@ -198,7 +199,7 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p>בראש התפילה אפשר לראות מה הותאם ולשנות. שם גם מסמנים מי שגר בחו״ל, כי שם מתחילים לומר טל ומטר בתאריך אחר.</p>
     <p>בימים שבהם לא אומרים תחנון יש מנהגים שונים, ובספק הולכים לפי בית הכנסת.</p>`) +
   more("מה עוד לא נמצא כאן", `
-    <p>תפילת שחרית המלאה, תפילות שבת וחג, ספירת העומר, ונוסחים נוספים כמו חב״ד ותימן.</p>
+    <p>המשך שחרית אחרי העמידה, הלל, תפילות שבת וחג, ספירת העומר, ונוסחים נוספים כמו חב״ד ותימן.</p>
     <p>המנהגים משתנים בין קהילות גם באותו נוסח. מה שכתוב כאן כללי, ובשאלה של ממש כדאי לשאול רב.</p>`) +
   more("מאיפה הטקסט והתמונות", `
     <p><b>עדות המזרח:</b> סידור עדות המזרח, מהדורת שליח ציבור, דרך ספריא. מוקדש לציבור, CC0.</p>

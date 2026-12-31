@@ -113,7 +113,7 @@ const CAL = (() => {
     const next = y + 1, lp = next % 4 === 0 && (next % 100 !== 0 || next % 400 === 0);
     return h.n >= Math.floor(Date.UTC(y, 11, lp ? 6 : 5) / 864e5) + 719163;
   }
-  /* kind: morning, mincha, arvit, meal. Answers the set of flags that the texts ask about */
+  /* kind: morning, shacharit, mincha, arvit, meal. Answers the set of flags that the texts ask about */
   function flags(kind, d, abroad) {
     const h = dayOf(kind, d), f = new Set(), on = (k, v) => { if (v) f.add(k); };
     const fest = festival(h, abroad), yt = yomTov(h, abroad), rc = roshChodesh(h), fs = fast(h);
@@ -135,6 +135,7 @@ const CAL = (() => {
       let soon = false; for (let i = 0; i < 6; i++) soon = soon || yomTov(hebrew(h.n + i), abroad);
       on("motzs", sat && !soon);
     } else {
+      if (kind === "shacharit") { on("morn", true); on("hoshana", is(h, "tishrei", 21)); on("notoda", is(h, "nisan", 14) || is(h, "tishrei", 9)); }
       on("fast", !!fs); on("fast3", ["gedalia", "tevet", "tamuz"].includes(fs)); on("friday", h.dow === 5);
       const next = hebrew(h.n + 1), eve = is(next, "elul", 29) || is(next, "tishrei", 9);
       const no = festive(h) || h.dow === 5 || festive(next) && !eve;
