@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="סידור">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <main id="app"></main>
@@ -25,8 +25,15 @@
 <script src="texts/sfard.js?v=5"></script>
 <script src="calendar.js?v=5"></script>
 <script src="scenes.js?v=5"></script>
-<script src="compat.js?v=5"></script>
+<script src="compat.js?v=6"></script>
 <script src="ambient.js?v=5"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script>
+/* never a white screen: if the page could not start, say so. Plain old JavaScript on purpose */
+(function () {
+  var app = document.getElementById("app");
+  if (!app.firstChild) app.innerHTML = '<p style="padding:48px 24px;font-size:20px;line-height:1.6;text-align:center">הסידור לא נפתח בדפדפן הזה.<br>כדאי לעדכן את הטלפון, או לנסות דפדפן אחר.<br><br><a href="./">לנסות שוב</a></p>';
+})();
+</script>
 </body>
 </html>

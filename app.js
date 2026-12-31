@@ -36,6 +36,13 @@ const store = {
   set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch (e) {} }
 };
 let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), notes = !!store.get("notes", false);
+const pairs = o => Object.keys(o).map(k => [k, o[k]]);      // Object.entries is missing before iOS 10.3
+/* the chosen text size. Small print is counted here and not by max() in the style file, which old phones do not know */
+function setSize(v) {
+  const css = document.documentElement.style;
+  css.setProperty("--size", v);
+  [21, 23, 24].forEach(px => css.setProperty("--p" + px, Math.max(12, px * v) + "px"));
+}
 const now = () => new Date();
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const today = () => { const d = now(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
@@ -51,7 +58,7 @@ function setNus(k) { nus = k; chosen = true; store.set("nusach", k); live.textCo
 /* ---------- home ---------- */
 let nusTimer = 0;
 function nusLine(open) {
-  return open ? `<div class="big" role="group" aria-label="בחירת נוסח"><div class="q">באיזה נוסח להציג?</div><div class="row">${Object.entries(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}">${v}</button>`).join("")}</div></div>`
+  return open ? `<div class="big" role="group" aria-label="בחירת נוסח"><div class="q">באיזה נוסח להציג?</div><div class="row">${pairs(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}">${v}</button>`).join("")}</div></div>`
     : `<button class="small" data-open aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button>`;
 }
 function bindNus(box) {
@@ -111,14 +118,13 @@ function refetch() {
 function bindFresh(b) {
   const say = t => { b.textContent = t; live.textContent = t; };
   if (updated) { updated = false; say("הגרסה מעודכנת ✓"); }
-  b.onclick = async () => {
+  b.onclick = () => {
     if (b.getAttribute("aria-disabled") === "true") return;
     b.setAttribute("aria-disabled", "true"); say("מעדכן…");
-    try {
-      await refetch();
+    refetch().then(() => {
       try { sessionStorage.setItem("siddur.updated", "1"); } catch (e) {}
       location.reload();
-    } catch (e) { b.removeAttribute("aria-disabled"); say("לא הצלחנו לעדכן. לנסות שוב"); }
+    }).catch(() => { b.removeAttribute("aria-disabled"); say("לא הצלחנו לעדכן. לנסות שוב"); });
   };
 }
 function home() {
@@ -219,7 +225,7 @@ function openSheet(html, wire) {
 sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
 const sw = (label, on, attr, small = "") => `<button role="switch" aria-checked="${on}" ${attr}><span>${label}${small ? `<small>${small}</small>` : ""}</span><span class="sw"></span></button>`;
 function nusSheet(after) {
-  openSheet(`<h2>נוסח</h2><p class="cap">הבחירה נשמרת במכשיר הזה.</p><div class="opts">${Object.entries(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}"><span>${v}<small>${NUS_NOTE[k]}</small></span>${k === nus ? '<span class="tick">✓</span>' : ""}</button>`).join("")}</div>`,
+  openSheet(`<h2>נוסח</h2><p class="cap">הבחירה נשמרת במכשיר הזה.</p><div class="opts">${pairs(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}"><span>${v}<small>${NUS_NOTE[k]}</small></span>${k === nus ? '<span class="tick">✓</span>' : ""}</button>`).join("")}</div>`,
     el => el.querySelectorAll("[data-nus]").forEach(b => b.onclick = () => { setNus(b.dataset.nus); sheet.close(); after(); }));
 }
 
@@ -229,7 +235,7 @@ const picks = { mez: true, gef: false, etz: false, il: false };
 const CHANGED = {};                                         // what was switched by hand, until the page is closed: { "mincha": { rc: true } }
 function dayFlags(id) {
   const c = CARDS[id], { h, f } = CAL.flags(c.kind, now(), abroad), ch = CHANGED[id + today()] || {};
-  for (const [k, v] of Object.entries(ch)) v ? f.add(k) : f.delete(k);
+  for (const [k, v] of pairs(ch)) v ? f.add(k) : f.delete(k);
   const on = (k, v) => v ? f.add(k) : f.delete(k), touched = k => k in ch;
   if (touched("geshem")) on("tal", !f.has("geshem") && !abroad);
   if (["rc", "pesach", "sukkot"].some(touched)) on("yaale", ["rc", "pesach", "sukkot"].some(k => f.has(k)));
@@ -241,7 +247,7 @@ function dayFlags(id) {
   if (touched("av9") && ch.av9) f.add("fast");
   if (touched("fast") || touched("ayt") || touched("notach") || touched("av9")) on("avinu", !f.has("notach") && (f.has("fast") || f.has("ayt")));
   if (touched("motz")) on("motzs", f.has("motz"));
-  if (id === "shalosh") for (const [k, v] of Object.entries(picks)) on(k, v);
+  if (id === "shalosh") for (const [k, v] of pairs(picks)) on(k, v);
   return { h, f };
 }
 function todayLine(id, h, f) {
@@ -271,7 +277,7 @@ function wireSizes(box) {
     four.forEach((b, i) => { const [v, n, px] = SIZES[from + i]; b.dataset.s = v; b.style.fontSize = px + "px"; b.setAttribute("aria-label", n); b.setAttribute("aria-pressed", from + i === at); });
     less.setAttribute("aria-disabled", at === 0); plus.setAttribute("aria-disabled", at === last);
   };
-  const pick = to => { at = to; store.set("size", SIZES[at][0]); document.documentElement.style.setProperty("--size", SIZES[at][0]); live.textContent = "גודל " + SIZES[at][1]; draw(); };
+  const pick = to => { at = to; store.set("size", SIZES[at][0]); setSize(SIZES[at][0]); live.textContent = "גודל " + SIZES[at][1]; draw(); };
   const step = by => {
     if (at + by < 0 || at + by > last) return;
     const was = from;
@@ -309,6 +315,7 @@ function reader(id, at) {
   document.title = c.title;
   const root = app.querySelector(".reader"), box = root.querySelector(".slides"), view = root.querySelector(".view"), sc = root.querySelector(".scene"), nxt = root.querySelector(".next"), prv = root.querySelector(".prev"), cnt = root.querySelector(".count"), bar = root.querySelector(".track i"), kids = [...box.children];
   const flowing = flow && !one;
+  if (!flowing) COMPAT.settle(box, () => box.clientWidth || 1);
   if (pick) kids[0].querySelector("h2").insertAdjacentHTML("afterend", `<p class="cap">${list[0].c}</p>${pick}`), kids[0].querySelectorAll(".cap")[1].remove();
   let cur = -1;
   const width = () => box.clientWidth || 1;
@@ -385,8 +392,12 @@ function reader(id, at) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
 }
 /* keep the screen on during a prayer, where the browser allows it */
-async function keepAwake(on) {
-  try { if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } else if (!on && wake) await wake.release(); } catch (e) { wake = null; }
+function keepAwake(on) {
+  const lost = () => { wake = null; };
+  try {
+    if (on && navigator.wakeLock && !wake) navigator.wakeLock.request("screen").then(w => { wake = w; w.addEventListener("release", lost); }).catch(lost);
+    else if (!on && wake) wake.release().catch(lost);
+  } catch (e) { lost(); }
 }
 
 /* ---------- moving between screens ---------- */
@@ -401,7 +412,7 @@ function route() {
   if (CARDS[id]) { shown = id; reader(id); keepAwake(true); }
   else { const back = shown && shown !== "home"; shown = "home"; keepAwake(false); home(); window.scrollTo(0, back ? homeY : 0); if (back) app.querySelector("h1").focus({ preventScroll: true }); }
 }
-document.documentElement.style.setProperty("--size", store.get("size", 1));
+setSize(+store.get("size", 1) || 1);
 addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (shown === "home" && !app.querySelector(".nus .big")) home(); else if (shown !== "home") keepAwake(true); });
 route();

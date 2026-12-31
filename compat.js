@@ -58,10 +58,26 @@ const COMPAT = (() => {
   document.body.removeChild(box);
 
   const smooth = "scrollBehavior" in root.style;            // iPhone before 15.4 moves at once
+  const snaps = !!(window.CSS && CSS.supports && CSS.supports("scroll-snap-align", "start"));   // iPhone before 11, Chrome before 69: no
   const end = el => el.scrollWidth - el.clientWidth;
   return {
     /* how far a row has moved from its right side */
     moved: el => fromLeft ? end(el) - el.scrollLeft : Math.abs(el.scrollLeft),
+    /* a swipe always ends on a whole screen, also where the browser does not do it by itself */
+    settle(el, width) {
+      if (snaps) return;
+      let timer = 0, held = false;
+      const wait = () => {
+        clearTimeout(timer);
+        if (!held) timer = setTimeout(() => {
+          const w = width(), x = this.moved(el), to = Math.round(x / w) * w;
+          if (el.isConnected && Math.abs(x - to) > 1) this.slideTo(el, to, "smooth");
+        }, 160);
+      };
+      el.addEventListener("scroll", wait, { passive: true });
+      el.addEventListener("touchstart", () => { held = true; clearTimeout(timer); }, { passive: true });
+      ["touchend", "touchcancel"].forEach(n => el.addEventListener(n, () => { held = false; wait(); }, { passive: true }));
+    },
     slideTo(el, x, behavior) {
       const left = fromLeft ? end(el) - x : -x;
       if (smooth && el.scrollTo) el.scrollTo({ left, behavior }); else el.scrollLeft = left;

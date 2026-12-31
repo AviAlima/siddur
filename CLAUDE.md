@@ -1,12 +1,25 @@
 # The guiding rule: it must work on every phone
 
-**This comes before any feature, effect or cleanup.** People of all ages pray from this page, many on old phones. New or old iPhone, new or old Android: every change must keep all of them working. If something cannot work on an old phone, give it a fallback or leave it out.
+**This comes before any feature, effect or cleanup.** Many of the people who pray from this page, in the Haredi public above all, use **old iPhones with old iOS versions that will never be updated**. For them this is the main case, not an exception. New or old iPhone, new or old Android: every change must keep all of them working. If something cannot work on an old phone, give it a fallback or leave it out.
+
+## What must never break on an old phone
+
+These come first, and are checked on the old-phone simulation in every release:
+
+1. The page opens and the prayers can be read, in all three versions.
+2. **Text size**: every one of the sizes changes every line of the prayer, and the choice is kept.
+3. Moving on and back, by button and by swipe, and the continuous scroll.
+4. Choosing the version, and the additions of the day, automatic and by hand.
+5. The explanations: the small sign, and the setting that keeps them open.
+
+Effects, animations and pictures may be simpler on an old phone. These five may not.
 
 ## Rules for every change
 
-- **JavaScript: ES2017 at most** (iOS 10.3 and up). No `??`, `?.`, `catch {`, object spread, `.flat()`, `.at()`, `replaceAll` or similar. One unsupported character leaves a white screen.
+- **JavaScript: ES2015 syntax at most** (iOS 10.0 and up). No `async`, `Object.entries`, `**`, `??`, `?.`, `catch {`, object spread, `.flat()`, `.at()`, `replaceAll` or similar. One unsupported character leaves a white screen.
 - **Keep `app.js` inside its function wrapper.** Without it Safari fails with a white screen, while Chrome works.
 - **CSS: write the plain value first, then the modern one.** This covers `env()`, `min()`, `svh`, `inset` and flex `gap` (see the `.nogap` rules).
+- **Never put `var()` inside `max()`, `min()` or `clamp()`.** An old browser does not skip such a line: it drops the whole property, and the plain value before it is lost too. This once froze the text size on old phones. Count the value in JavaScript, as `setSize()` does.
 - **Detect features, never phone models.** Shims go in `compat.js`.
 - **An extra must fail quietly.** If an effect or a button is not supported, the prayers still open.
 - **Saved choices stay valid.** Do not change the meaning of any `siddur.*` key in `localStorage`.
@@ -16,10 +29,10 @@
 
 ## Checks before each release
 
-1. Every script parses as ES2017.
+1. Every script parses as ES2015.
 2. All nine prayers open in all three versions (edot, ashk, sfard), with no errors.
 3. Safari as well as Chrome: a pass in Chrome alone does not count.
-4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide.
+4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide. A modern function that holds a variable must fail there as it does on a real phone, not just be deleted. Measure the text at every size and compare it with a new phone.
 5. A computer screen, and dark mode.
 6. After publishing, the live files match the repository.
 
