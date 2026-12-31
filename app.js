@@ -103,9 +103,9 @@ function home() {
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
   const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
   const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => x !== first);
-  app.innerHTML = `<div class="home">
+  app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
     <div class="hero"><a href="#${first}">
-        <img src="img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><span class="veil"></span><span class="shade"></span>
+        <span class="pic"><img src="img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
         <div class="main"><div class="top">${hello(d.getHours())}, ${week}, ${CAL.name(h)}</div><h1 tabindex="-1">${C.title}</h1>
           <p>${tick(first, C.hero)}</p><span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span></div></a>
       <div class="nus">${nusLine(!chosen && !seenLine)}</div></div>
@@ -119,6 +119,7 @@ function home() {
     ${DEDICATION.length ? `<p class="dedication">לעילוי נשמת<br>${DEDICATION.map(esc).join("<br>")}</p>` : ""}
   </div>`;
   bindNus(app.querySelector(".nus")); seenLine = true;
+  AMBIENT.start(app.querySelector(".hero canvas"), C.img, still());
   document.title = "סידור לכל יום";
 }
 const more = (t, x) => `<details class="about"><summary>${t}</summary><div class="in">${x}</div></details>`;
