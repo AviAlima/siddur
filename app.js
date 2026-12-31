@@ -316,6 +316,7 @@ function reader(id, at) {
   onKey = e => {
     if (sheet.open) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); go(cur + 1); } else if (e.key === "ArrowRight") { e.preventDefault(); go(cur - 1); } else if (e.key === "Escape") location.hash = "#home";
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const s = flowing ? box : kids[cur]; COMPAT.dropTo(s, s.scrollTop + (e.key === "ArrowDown" ? 140 : -140), still() ? "auto" : "smooth"); }
   };
   onSize = () => { if (!flowing) COMPAT.slideTo(box, cur * width(), "auto"); later(); };
   if (at) {                                                 // after a change of nusach or of the day: stay at the same place

@@ -52,7 +52,8 @@ const SCENES = (() => {
       paint(root, p) {
         root.querySelectorAll("[data-st]").forEach((e, i) => e.setAttribute("opacity", clamp((p * 1.15 + .22) * 24 - i).toFixed(2)));
         root.querySelectorAll("[data-win]").forEach((e, i) => e.setAttribute("opacity", (.2 + .8 * clamp(p * 13 - i)).toFixed(2)));
-        const m = root.querySelector("[data-moon]"); if (m) m.setAttribute("transform", `translate(${(330 - 120 * p).toFixed(1)} ${(150 - 78 * p).toFixed(1)})`);
+        const m = root.querySelector("[data-moon]"); const side = Math.max(30, Math.min(120, 130 * root.clientWidth / (root.clientHeight || 1) - 30));   // stay in sight in a tall panel
+        if (m) m.setAttribute("transform", `translate(${(210 + side * (1 - p)).toFixed(1)} ${(150 - 78 * p).toFixed(1)})`);
       } },
     /* two small drawings for the short blessings */
     drops: (v = "0 0 200 150") => `<svg viewBox="${v}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4de"/><stop offset="1" stop-color="#1f5f86"/></linearGradient></defs><rect x="-60" y="-60" width="320" height="260" fill="url(#d1)"/>

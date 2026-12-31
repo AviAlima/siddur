@@ -198,3 +198,48 @@ dialog[open]{display:block;z-index:11}
 .nogap .opts button>*+*{margin-right:12px}
 .nogap .picks{margin:4px 0 0 -8px}
 .nogap .picks>*{margin:8px 0 0 8px}
+
+/* ---------- computers and wide tablets ---------- */
+@media (min-width:900px) and (min-height:560px){
+  .home{max-width:1160px;padding:24px 24px 48px}
+  .hero{height:62vh;min-height:440px;max-height:620px;border-radius:30px}
+  .hero .main{right:44px;left:44px;bottom:40px}
+  .hero h1{font-size:84px}
+  .hero .top,.hero p{font-size:21px}
+  .nus{top:24px;right:28px;left:auto;width:430px}
+  .sec{margin:36px 6px 4px;font-size:23px}
+  .cards{grid-template-columns:repeat(4,1fr);grid-gap:18px;gap:18px;padding:10px 0 0}
+  .card,.card.wide,.card.low{grid-column:auto;height:236px}
+  .card h2,.card.wide h2{font-size:32px}
+  .card p{font-size:16px}
+  .about,.notice{margin-right:0;margin-left:0}
+  .about .in{max-width:800px}
+
+  .reader{display:grid;grid-template-columns:minmax(330px,36%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:none}
+  .scene{grid-column:1;grid-row:1 / 4;height:auto;max-height:none}
+  .track{grid-column:2;grid-row:1}
+  .view{grid-column:2;grid-row:2}
+  .foot{grid-column:2;grid-row:3;padding:16px 32px 20px;padding:16px max(32px,calc(50% - 380px)) 20px}
+  .bar{top:22px;right:22px;left:22px}
+  .which{right:18px;bottom:16px;font-size:17px}
+  .slide,.flow .slide{padding-right:40px;padding-left:40px}
+  .slide .mid{max-width:760px;margin:auto}
+  .flow .slide .mid{margin:0 auto}
+  .slide h2{font-size:27px}
+  .cap{font-size:19px}
+  .pr{font-size:calc(32px * var(--size))}
+  .short .end{font-size:calc(50px * var(--size))}
+  .short .calm{font-size:calc(42px * var(--size))}
+  .count{min-width:110px;font-size:17px}
+  .prev{padding:0 28px}
+
+  dialog{top:0;bottom:0;height:-moz-fit-content;height:fit-content;max-width:520px;margin:auto;border-radius:26px;padding:26px 28px}
+}
+@media (hover:hover){
+  .go:hover,.next:hover,.btn.first:hover{filter:brightness(1.06)}
+  .prev:hover,.btn:hover,.opts button:hover,.today:hover,.about summary:hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .card img,.card>svg,.hero img{transition:transform .5s ease-out}
+  .card:hover img,.card:hover>svg,.hero>a:hover img{transform:scale(1.05)}
+}
