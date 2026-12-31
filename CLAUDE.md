@@ -7,7 +7,7 @@
 These come first, and are checked on the old-phone simulation in every release:
 
 1. The page opens and the prayers can be read, in all three versions.
-2. **Text size**: every one of the sizes changes every line of the prayer, and the choice is kept.
+2. **Text size**: every one of the sizes changes every line of the prayer, and titles, remarks and guidance in the same ratio, and the choice is kept.
 3. Moving on and back, by button and by swipe, and the continuous scroll.
 4. Choosing the version, and the additions of the day, automatic and by hand.
 5. The explanations: the small grey remarks, and the setting that hides them.

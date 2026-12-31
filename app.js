@@ -13,8 +13,8 @@ const DEDICATION = [
 /* a memorial candle, pale as a watermark behind the names. The flame is a picture of its own, so that it can move also on old phones */
 const CANDLE = `<div class="candle" aria-hidden="true"><i></i>
   <svg class="cup" viewBox="0 0 44 50" preserveAspectRatio="none"><defs><linearGradient id="wax" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#f3c777"/></linearGradient></defs>
-    <path d="M7 17h30l-2 27a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="url(#wax)"/><path d="M4 6h36l-3 38a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#a9c3d4" fill-opacity=".22" stroke="#8fa9ba" stroke-width="1.5"/>
-    <path d="M22 17v-6" stroke="#4a3520" stroke-width="1.8" stroke-linecap="round"/><path d="M10 12l2 28" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>
+    <path d="M6.8 13.5h30.4l-2.2 30.5a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="url(#wax)"/><path d="M4 6h36l-3 38a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#a9c3d4" fill-opacity=".22" stroke="#8fa9ba" stroke-width=".7"/>
+    <path d="M22 13.200v-2.600" stroke="#4a3520" stroke-width="1.8" stroke-linecap="round"/></svg>
   <svg class="flame" viewBox="0 0 16 28"><path d="M8 0c1 6 7 10 7 18a7 8.500 0 0 1-14 0C1 11 7 7 8 0z" fill="#ffab2e"/><path d="M8 10c.6 4 4 6 4 10a4 5.500 0 0 1-8 0c0-4 3.400-6 4-10z" fill="#fff0b3"/></svg></div>`;
 
 const NUS = { edot: "עדות המזרח", ashk: "אשכנז", sfard: "ספרד" };
@@ -44,12 +44,11 @@ const store = {
 };
 let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), hints = !!store.get("hints", true);
 const pairs = o => Object.keys(o).map(k => [k, o[k]]);      // Object.entries is missing before iOS 10.3
-/* the chosen text size. Small print is counted here and not by max() in the style file, which old phones do not know */
+/* the chosen text size, for the prayer and in the same ratio for titles, remarks and guidance. It is counted here and not by max() in the style file, which old phones do not know */
 function setSize(v) {
   const css = document.documentElement.style;
   css.setProperty("--size", v);
-  css.setProperty("--note", Math.min(18, Math.max(11, 14 * v)) + "px");      // a remark is always smaller than the prayer
-  [21, 23, 24].forEach(px => css.setProperty("--p" + px, Math.max(12, px * v) + "px"));
+  [14, 16, 17, 18, 19, 21, 22, 23, 24, 27].forEach(px => css.setProperty("--p" + px, Math.max(px < 21 ? 11 : 12, px * v) + "px"));
 }
 const now = () => new Date();
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
