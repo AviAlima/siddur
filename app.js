@@ -159,7 +159,8 @@ function home() {
   const tick = (id, txt) => said.includes(id) ? '<span class="said">נאמר היום ✓</span>' : txt;
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
   const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
-  const rest = ["birkot", "tefillin", "shacharit", "shema", "mincha", "arvit"].filter(x => x !== first);
+  const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => x !== first);
+  rest.splice(2, 0, "shacharit");   // a full row between two pairs, so the grid has no holes
   app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
     <div class="hero"><a href="#${first}">
         <span class="pic"><img src="img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
@@ -168,7 +169,7 @@ function home() {
       <div class="nus">${nusLine(!chosen && !seenLine)}</div></div>
     ${holy ? `<p class="notice">${holy} שחרית, מנחה וערבית כאן הן של יום חול, ותפילות השבת והחג לא נמצאות בעמוד.</p>` : ""}
     <h2 class="sec">תפילות היום</h2>
-    <div class="cards">${rest.map(x => card(x, x === "shacharit" ? "wide" : "")).join("")}</div>
+    <div class="cards five">${rest.map(x => card(x, x === "shacharit" ? "wide" : "")).join("")}</div>
     <h2 class="sec">ברכות</h2>
     <div class="cards">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>

@@ -4,10 +4,15 @@
 (function () {
 'use strict';
 const S = window.SIDDUR, copy = (o, more) => Object.assign({}, o, more);
+const plain = t => t.replace(/[֑-ֽֿ-ׇ]/g, "");
 const find = (list, re) => { let r; list.forEach(s => s.x.forEach(x => { if (!r && x.m && re.test(x.m)) r = x; })); return r; };
 /* the Mincha Amidah as it is said in the morning */
 function morning(n, s) {
   let x = s.x;
+  if (s.h === "אבות") {                                                                                              // "Ki shem" is for Mincha: in the morning nothing parts Geulah from the Amidah
+    const first = y => y.t && /^ברוך/.test(plain(y.t)), eve = S[n].arvit.filter(q => q.am)[0].x;
+    x = eve.slice(0, eve.findIndex(first)).concat(x.slice(x.findIndex(first)));
+  }
   if (s.h === "ירושלים") x = x.filter(y => y.w !== "av9").map(y => y.w === "!av9" ? copy(y, { w: "" }) : y);      // Nachem is said at Mincha
   if (s.h === "שומע תפילה" && n !== "edot") x = x.filter(y => y.w !== "fast");                                       // in the morning only the leader says Anenu
   if (s.h === "שלום") {
