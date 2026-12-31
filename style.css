@@ -10,7 +10,7 @@
 @font-face{font-family:"Frank Ruhl Libre";font-weight:700;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 
 :root{
-  --p21:21px;--p23:23px;--p24:24px; /* small print, never under 12px: setSize() in app.js counts it, since max() with a variable breaks the size on old phones */
+  --note:14px;--p21:21px;--p23:23px;--p24:24px; /* small print, never under 12px: setSize() in app.js counts it, since max() with a variable breaks the size on old phones */
   --paper:#f7fafc; --sheet:#ffffff; --ink:#13263a; --soft:#4d6275; --line:#dbe5ec;
   --sun:#ffb938; --on-sun:#2b1c00; --tint:#fff2d6; --tint-ink:#5b3e00; --mark:#e9a21d; --cool:#e8f1f7; --ok:#1d7a4d;
   --ui:"Assistant","Arial Hebrew",Arial,sans-serif;
@@ -123,15 +123,6 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .flow .slide{height:auto;overflow:visible;padding:20px 22px 6px}
 .flow .slide:last-child{padding-bottom:40px}
 .slide h2{font-size:22px;font-weight:700;line-height:1.25}
-.why{position:relative;display:block;width:26px;height:26px;border:1.5px solid var(--line);border-radius:13px;color:var(--soft);font-weight:700;font-size:15px;line-height:23px;text-align:center}
-.why::before{content:"";position:absolute;top:-10px;right:-10px;bottom:-10px;left:-10px}
-.why[aria-expanded="true"]{margin-bottom:8px;background:var(--cool)}
-.short .why{margin-right:auto;margin-left:auto}
-.shut{position:relative}
-.shut>.ex{display:none}
-.shut>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.shut>.pr,.shut>.open,.shut>.calm{margin-top:8px}
-.shut>.when{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:9px;background:var(--tint);color:var(--tint-ink);font-size:14px;font-weight:700}
 .cap{color:var(--soft);font-size:17px;line-height:1.45;margin-top:2px}
 .pr{font-family:var(--pray);font-weight:500;font-size:calc(27px * var(--size));line-height:1.68;margin-top:14px;overflow-wrap:break-word}
 .add{margin-top:14px;padding:2px 14px 0 0;border-right:4px solid var(--mark)}
@@ -158,6 +149,16 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .fold summary{min-height:48px;padding:12px 16px 12px 44px;font-weight:700;font-size:16px;line-height:1.45}
 .fold .in{padding:0 16px 16px}
 .fold .pr{font-size:var(--p23);margin-top:8px}
+.hint,.plain>.note,.plain>.tip.ex{color:var(--soft);font-size:var(--note);line-height:1.4}
+.hint h2{display:inline;font-size:inherit!important;font-weight:600;line-height:inherit}
+.plain>.tip.ex{margin-top:12px;padding:0;background:none}
+.plain>.pr,.plain>.open,.plain>.calm{margin-top:6px}
+.plain>.pr~.pr{margin-top:14px}
+.short>.tip.ex{text-align:center}
+.when{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:9px;background:var(--tint);color:var(--tint-ink);font-size:var(--note);font-weight:700}
+.bare>.ex{display:none}
+.bare>.hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.bare{position:relative}
 .steps{list-style:none;margin-top:10px;text-align:right}
 .steps li{padding:12px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.45}
 .steps li:first-child{border-top:0}

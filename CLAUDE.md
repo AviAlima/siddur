@@ -10,7 +10,7 @@ These come first, and are checked on the old-phone simulation in every release:
 2. **Text size**: every one of the sizes changes every line of the prayer, and the choice is kept.
 3. Moving on and back, by button and by swipe, and the continuous scroll.
 4. Choosing the version, and the additions of the day, automatic and by hand.
-5. The explanations: the small sign, and the setting that keeps them open.
+5. The explanations: the small grey remarks, and the setting that hides them.
 
 Effects, animations and pictures may be simpler on an old phone. These five may not.
 
@@ -23,7 +23,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 - **Detect features, never phone models.** Shims go in `compat.js`.
 - **An extra must fail quietly.** If an effect or a button is not supported, the prayers still open.
 - **Saved choices stay valid.** Do not change the meaning of any `siddur.*` key in `localStorage`.
-- **What is read stands out.** Titles and explanations stay behind the small sign unless the reader turns them on. Only a note that changes the reading itself is always shown.
+- **What is read stands out.** Titles and explanations are a small grey remark in brackets, always smaller than the prayer, and a setting hides them. A note that changes the reading itself is always shown.
 - **Do not change the prayer texts** unless asked to.
 - **Raise `?v=` in `index.html`** for every script or style file that changed.
 

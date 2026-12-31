@@ -35,12 +35,13 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("siddur." + k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch (e) {} }
 };
-let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), notes = !!store.get("notes", false);
+let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), hints = !!store.get("hints", true);
 const pairs = o => Object.keys(o).map(k => [k, o[k]]);      // Object.entries is missing before iOS 10.3
 /* the chosen text size. Small print is counted here and not by max() in the style file, which old phones do not know */
 function setSize(v) {
   const css = document.documentElement.style;
   css.setProperty("--size", v);
+  css.setProperty("--note", Math.min(18, Math.max(11, 14 * v)) + "px");      // a remark is always smaller than the prayer
   [21, 23, 24].forEach(px => css.setProperty("--p" + px, Math.max(12, px * v) + "px"));
 }
 const now = () => new Date();
@@ -183,7 +184,7 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p>בעמוד הזה מופיע שם השם. אם מדפיסים אותו, נוהגים בדף בכבוד.</p>`);
 
 /* ---------- turning the text pieces into a page ---------- */
-/* What is read stands out. The title and the explanations (class "ex") wait behind a small sign, or are always open by a setting.
+/* What is read stands out. The title and the explanations (class "ex") are a small grey remark, and a setting hides them.
    What changes the reading itself always shows: NEEDED for notes, WHEN for the line under a title */
 const NEEDED = /:$|^היום|במניין/, WHEN = /^(בימים|תחנון|בעשרת|עשרת|תוספות|בליל|מי שמתארח|למי שנוהג)/;
 const GUIDES = ["tefillin", "shalosh"];                     // step by step screens and choices: always open
@@ -210,8 +211,10 @@ function slideHtml(s, f, extra = "", open = true) {
   let body = render(s.x, f);
   if (s.calm) body = body.replace('class="pr"', 'class="calm"');
   if (s.hail) body = body.replace(/<p class="pr">(?!<span)/, '<p class="end">');
-  const sign = open ? "" : `<button class="why" data-why aria-expanded="false" aria-label="הסבר: ${s.h.replace(/"/g, "&quot;")}">?</button>`;
-  return `<section class="slide"><div class="mid${short ? " short" : ""}${two ? " two" : ""}${open ? "" : " shut"}">${extra}${sign}<h2 tabindex="-1">${s.h}</h2>${s.c ? `<p class="cap${WHEN.test(s.c) ? " when" : " ex"}">${s.c}</p>` : ""}${body}</div></section>`;
+  const when = s.c && WHEN.test(s.c);
+  const head = open ? `<h2 tabindex="-1">${s.h}</h2>${s.c ? `<p class="cap">${s.c}</p>` : ""}`
+    : `<div class="hint">(<h2 tabindex="-1">${s.h}</h2>${s.c && !when ? " · " + s.c : ""})</div>${when ? `<p class="when">${s.c}</p>` : ""}`;
+  return `<section class="slide"><div class="mid${short ? " short" : ""}${two ? " two" : ""}${open ? "" : hints ? " plain" : " plain bare"}">${extra}${head}${body}</div></section>`;
 }
 
 /* ---------- bottom sheet ---------- */
@@ -291,9 +294,9 @@ function wireSizes(box) {
 }
 function viewSheet(redraw) {
   openSheet(`<h2 tabindex="-1" autofocus>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
-    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}${sw("כותרות והסברים", notes, "data-notes", "מוצגים תמיד, בלי ללחוץ על הסימן ?")}</div>`, el => {
+    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}${sw("כותרות והסברים", hints, "data-hints", "הערה קטנה באפור מעל התפילה")}</div>`, el => {
     wireSizes(el.querySelector(".sizes"));
-    el.querySelector("[data-notes]").onclick = e => { notes = !notes; store.set("notes", notes); e.currentTarget.setAttribute("aria-checked", notes); redraw(); };
+    el.querySelector("[data-hints]").onclick = e => { hints = !hints; store.set("hints", hints); e.currentTarget.setAttribute("aria-checked", hints); redraw(); };
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };
   });
 }
@@ -309,7 +312,7 @@ function reader(id, at) {
       <div class="bar"><a class="pill" href="#home">${arrowBack}חזרה</a><button class="pill" data-view aria-label="תצוגה וגודל טקסט"><span class="lg">א</span><span>א</span></button></div>
       <button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button></div>
     ${one ? "" : '<div class="track" aria-hidden="true"><i></i></div>'}
-    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, notes || GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
+    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
     <div class="foot">${one ? '<button class="next">אמרתי</button>' : '<button class="prev">הקודם</button><button class="count" aria-label="תוכן התפילה"></button><button class="next">הבא</button>'}</div>
   </div>`;
   document.title = c.title;
@@ -372,7 +375,6 @@ function reader(id, at) {
     el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { sheet.close(); go(+b.dataset.i, true); });
     requestAnimationFrame(() => { const x = el.querySelector(`[data-i="${cur}"]`); if (x) { x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); } });
   });
-  root.querySelectorAll("[data-why]").forEach(b => b.onclick = () => { const shut = b.parentNode.classList.toggle("shut"); b.setAttribute("aria-expanded", !shut); later(); });
   root.querySelector("[data-view]").onclick = () => viewSheet(redraw);
   root.querySelector("[data-which]").onclick = () => nusSheet(redraw);
   const td = root.querySelector("[data-today]"); if (td) td.onclick = () => todaySheet(id, redraw);
