@@ -55,10 +55,5 @@ const SCENES = (() => {
         const m = root.querySelector("[data-moon]"); const side = Math.max(30, Math.min(120, 130 * root.clientWidth / (root.clientHeight || 1) - 30));   // stay in sight in a tall panel
         if (m) m.setAttribute("transform", `translate(${(210 + side * (1 - p)).toFixed(1)} ${(150 - 78 * p).toFixed(1)})`);
       } },
-    /* two small drawings for the short blessings */
-    drops: (v = "0 0 200 150") => `<svg viewBox="${v}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4de"/><stop offset="1" stop-color="#1f5f86"/></linearGradient></defs><rect x="-60" y="-60" width="320" height="260" fill="url(#d1)"/>
-      <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"><ellipse cx="64" cy="66" rx="16" ry="5"/><ellipse cx="64" cy="66" rx="34" ry="11" stroke-opacity=".32"/><ellipse cx="64" cy="66" rx="56" ry="18" stroke-opacity=".18"/></g><path d="M64 14C58 28 54 33 54 40a10 10 0 0 0 20 0C74 33 70 28 64 14Z" fill="#fff" fill-opacity=".92"/><path d="M96 4C93 11 91 14 91 17a5 5 0 0 0 10 0C101 14 99 11 96 4Z" fill="#fff" fill-opacity=".7"/></svg>`,
-    glass: (v = "0 0 200 150") => `<svg viewBox="${v}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="k1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3b26a"/><stop offset="1" stop-color="#a4553f"/></linearGradient></defs><rect x="-60" y="-60" width="320" height="260" fill="url(#k1)"/>
-      <path d="M38 16H82L77 76Q76 82 70 82H50Q44 82 43 76Z" fill="#fff" fill-opacity=".34"/><path d="M40.5 40H79.5L77 74Q76 80 70 80H50Q44 80 43 74Z" fill="#dff3fb" fill-opacity=".85"/><circle cx="112" cy="62" r="20" fill="#d5402f"/><path d="M112 44q2-10 10-12" stroke="#4d3a1c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M114 40q10-10 18 0q-9 7-18 0Z" fill="#7aa648"/></svg>`
   };
 })();

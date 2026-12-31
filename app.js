@@ -29,8 +29,8 @@ const CARDS = {
   arvit: { title: "ערבית", line: "תפילת הערב, חול", kind: "arvit", scene: "night", img: "night", pos: "50% 0%", hero: "היום נגמר, והכוכבים יוצאים.", today: 1, end: { h: "לילה טוב", p: "הכוכבים כולם כאן." } },
   mazon: { title: "ברכת המזון", line: "אחרי סעודה עם לחם", kind: "meal", scene: "wheat", img: "wheat", pos: "50% 60%", today: 1, end: { h: "לבריאות", p: "ברכת המזון הסתיימה." } },
   shalosh: { title: "מעין שלוש", line: "אחרי מזונות, יין ופירות", kind: "meal", scene: "grapes", img: "grapes", pos: "40% 40%", today: 1 },
-  nefashot: { title: "בורא נפשות", line: "אחרי שתייה ושאר מאכלים", kind: "meal", scene: "glass", img: "water", pos: "50% 60%" },
-  yatzar: { title: "אשר יצר", line: "אחרי השירותים", kind: "morning", scene: "drops", img: "netila", pos: "50% 45%" }
+  nefashot: { title: "בורא נפשות", line: "אחרי שתייה ושאר מאכלים", kind: "meal", scene: "water", img: "water", pos: "50% 60%" },
+  yatzar: { title: "אשר יצר", line: "אחרי השירותים", kind: "morning", scene: "netila", img: "netila", pos: "50% 45%" }
 };
 /* names of the day's additions, for the line at the top of a prayer and for its sheet */
 const NAMES = { geshem: "משיב הרוח", matar: "טל ומטר", rc: "ראש חודש", pesach: "חול המועד פסח", sukkot: "חול המועד סוכות", chanuka: "חנוכה", purim: "פורים", ayt: "עשרת ימי תשובה", fast: "תענית ציבור", av9: "תשעה באב", notach: "בלי תחנון", motz: "מוצאי שבת",
@@ -335,7 +335,7 @@ function viewSheet(redraw) {
 }
 function reader(id, at) {
   const c = CARDS[id], { h, f } = dayFlags(id), day = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
-  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%" }[c.scene] || "50% 50%"}">`;
+  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%" }[c.scene] || "50% 50%"}">`;
   const endHtml = c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
   const total = n + (endHtml ? 1 : 0), one = total === 1;
   const top = (aside(id, h) ? `<p class="tip first">${aside(id, h)}</p>` : "") + (c.today ? todayLine(id, h, f) : "");
