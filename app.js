@@ -10,6 +10,13 @@ const DEDICATION = [
   "יחזקאל בן סעידה נדיה ז״ל"
 ];
 
+/* a memorial candle, pale as a watermark behind the names. The flame is a picture of its own, so that it can move also on old phones */
+const CANDLE = `<div class="candle" aria-hidden="true"><i></i>
+  <svg class="cup" viewBox="0 0 44 50" preserveAspectRatio="none"><defs><linearGradient id="wax" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#f3c777"/></linearGradient></defs>
+    <path d="M7 17h30l-2 27a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="url(#wax)"/><path d="M4 6h36l-3 38a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#a9c3d4" fill-opacity=".22" stroke="#8fa9ba" stroke-width="1.5"/>
+    <path d="M22 17v-6" stroke="#4a3520" stroke-width="1.8" stroke-linecap="round"/><path d="M10 12l2 28" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>
+  <svg class="flame" viewBox="0 0 16 28"><path d="M8 0c1 6 7 10 7 18a7 8.500 0 0 1-14 0C1 11 7 7 8 0z" fill="#ffab2e"/><path d="M8 10c.6 4 4 6 4 10a4 5.500 0 0 1-8 0c0-4 3.400-6 4-10z" fill="#fff0b3"/></svg></div>`;
+
 const NUS = { edot: "עדות המזרח", ashk: "אשכנז", sfard: "ספרד" };
 const NUS_NOTE = { edot: "נוסח הספרדים ועדות המזרח", ashk: "לפי מנהג קהילות אשכנז", sfard: "נוסח ספרד, כולל רבים מהחסידים" };
 /* one entry for each card: kind says which Hebrew day it belongs to */
@@ -148,7 +155,7 @@ function home() {
     <div class="cards">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
     ${ABOUT}
-    ${DEDICATION.length ? `<p class="dedication">לעילוי נשמת<br>${DEDICATION.map(esc).join("<br>")}</p>` : ""}
+    ${DEDICATION.length ? `<div class="memory">${CANDLE}<p class="dedication">לעילוי נשמת<br>${DEDICATION.map(esc).join("<br>")}</p></div>` : ""}
     <button class="fresh" data-fresh>בדיקת עדכון</button>
   </div>`;
   bindNus(app.querySelector(".nus")); seenLine = true;
