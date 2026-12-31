@@ -279,7 +279,7 @@ function wireSizes(box) {
   draw();
 }
 function viewSheet(redraw) {
-  openSheet(`<h2>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
+  openSheet(`<h2 tabindex="-1" autofocus>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
     <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}</div>`, el => {
     wireSizes(el.querySelector(".sizes"));
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };

@@ -185,7 +185,7 @@ dialog .cap{margin-top:4px}
 [aria-checked="true"] .sw::after{right:23px}
 .tick{flex:0 0 auto;font-weight:700;color:var(--ok)}
 .sizes{display:flex;gap:8px;margin-top:10px}
-.sizes button{flex:1 1 0;min-height:60px;border-radius:16px;border:1.5px solid var(--line);font-family:var(--pray);font-weight:700}
+.sizes button{flex:1 1 0;min-height:60px;line-height:1;border-radius:16px;border:1.5px solid var(--line);font-family:var(--pray);font-weight:700}
 .sizes .step{position:relative;z-index:1;flex:0 0 34px;width:34px;padding:0;border:0;color:var(--soft);display:flex;align-items:center;justify-content:center}
 .sizes .step[aria-disabled="true"]{opacity:.25;cursor:default}
 .sizes button[aria-pressed="true"]{border-color:var(--sun);background:var(--tint);color:var(--tint-ink)}
