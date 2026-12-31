@@ -10,7 +10,7 @@ These come first, and are checked on the old-phone simulation in every release:
 2. **Text size**: every one of the sizes changes every line of the prayer, and titles, remarks and guidance in the same ratio, and the choice is kept.
 3. Moving on and back, by button and by swipe, and the continuous scroll.
 4. Choosing the version, and the additions of the day, automatic and by hand.
-5. The explanations: the small grey remarks, and the setting that hides them.
+5. The explanations: the small grey remarks, and the setting that hides them. The tefillin guidance is hidden and shown both from its own screen and from the settings.
 
 Effects, animations and pictures may be simpler on an old phone. These five may not.
 

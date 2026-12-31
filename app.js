@@ -42,7 +42,7 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("siddur." + k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch (e) {} }
 };
-let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), hints = !!store.get("hints", true);
+let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), hints = !!store.get("hints", true), guide = !!store.get("guide", true);
 const pairs = o => Object.keys(o).map(k => [k, o[k]]);      // Object.entries is missing before iOS 10.3
 /* the chosen text size, for the prayer and in the same ratio for titles, remarks and guidance. It is counted here and not by max() in the style file, which old phones do not know */
 function setSize(v) {
@@ -298,16 +298,21 @@ function wireSizes(box) {
   less.onclick = () => step(-1); plus.onclick = () => step(1);
   draw();
 }
+function setGuide(on) { guide = on; store.set("guide", on); live.textContent = on ? "ההנחיות מוצגות" : "ההנחיות מוסתרות"; }
+/* tallit and tefillin without the guidance: the prayers, their titles, and any remark that changes what is said */
+const unguided = s => Object.assign({}, s, { c: s.c && WHEN.test(s.c) ? s.c : "", x: s.x.filter(y => !y.li && (!y.n || !y.tip && NEEDED.test(y.n))) });
+const eye = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.500 8S4 3.500 8 3.500 14.500 8 14.500 8 12 12.500 8 12.500 1.500 8 1.500 8z"/><circle cx="8" cy="8" r="2"/></svg>';
 function viewSheet(redraw) {
   openSheet(`<h2 tabindex="-1" autofocus>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
-    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}${sw("כותרות והסברים", hints, "data-hints", "הערה קטנה באפור מעל התפילה")}</div>`, el => {
+    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}${sw("כותרות והסברים", hints, "data-hints", "הערה קטנה באפור מעל התפילה")}${sw("הנחיות בטלית ותפילין", guide, "data-guide", "איך מניחים, צעד אחרי צעד")}</div>`, el => {
     wireSizes(el.querySelector(".sizes"));
     el.querySelector("[data-hints]").onclick = e => { hints = !hints; store.set("hints", hints); e.currentTarget.setAttribute("aria-checked", hints); redraw(); };
+    el.querySelector("[data-guide]").onclick = e => { setGuide(!guide); e.currentTarget.setAttribute("aria-checked", guide); redraw(); };
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };
   });
 }
 function reader(id, at) {
-  const c = CARDS[id], { h, f } = dayFlags(id), list = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), n = list.length, S = SCENES[c.scene];
+  const c = CARDS[id], { h, f } = dayFlags(id), day = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
   const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%" }[c.scene] || "50% 50%"}">`;
   const endHtml = c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
   const total = n + (endHtml ? 1 : 0), one = total === 1;
@@ -316,7 +321,7 @@ function reader(id, at) {
   app.innerHTML = `<div class="reader${flow && !one ? " flow" : ""}">
     <div class="scene">${scene}${drawn ? "" : '<span class="dim"></span>'}
       <div class="bar"><a class="pill" href="#home">${arrowBack}חזרה</a><button class="pill" data-view aria-label="תצוגה וגודל טקסט"><span class="lg">א</span><span>א</span></button></div>
-      <button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button></div>
+      <button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button>${id === "tefillin" ? `<button class="which guide" data-guide>${eye}${guide ? "הסתרת הנחיות" : "הצגת הנחיות"}</button>` : ""}</div>
     ${one ? "" : '<div class="track" aria-hidden="true"><i></i></div>'}
     <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
     <div class="foot">${one ? '<button class="next">אמרתי</button>' : '<button class="prev">הקודם</button><button class="count" aria-label="תוכן התפילה"></button><button class="next">הבא</button>'}</div>
@@ -383,6 +388,7 @@ function reader(id, at) {
   });
   root.querySelector("[data-view]").onclick = () => viewSheet(redraw);
   root.querySelector("[data-which]").onclick = () => nusSheet(redraw);
+  const gd = root.querySelector("[data-guide]"); if (gd) gd.onclick = () => { setGuide(!guide); redraw(); app.querySelector("[data-guide]").focus({ preventScroll: true }); };
   const td = root.querySelector("[data-today]"); if (td) td.onclick = () => todaySheet(id, redraw);
   root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const k = b.dataset.pick; picks[k] = !picks[k]; if (!picks.mez && !picks.gef && !picks.etz) picks[k] = true; reader(id, { pick: k, top: kids[0].scrollTop }); });
   onKey = e => {

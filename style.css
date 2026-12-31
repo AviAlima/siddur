@@ -115,6 +115,7 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .pill svg{margin-left:6px}
 .pill .lg{font-size:22px;line-height:1}
 .which{position:absolute;right:8px;bottom:4px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.which.guide{right:auto;left:8px}
 .track{position:relative;flex:0 0 auto;height:5px;background:var(--line)}
 .track i{position:absolute;top:0;bottom:0;right:0;width:100%;background:var(--sun);transform-origin:right center}
 .view{position:relative;flex:1 1 auto;min-height:0}
@@ -227,6 +228,7 @@ dialog[open]{display:block;z-index:11}
 .backdrop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;background:rgba(8,16,26,.5);cursor:pointer}
 .nogap .nus .row>*+*,.nogap .sizes>*+*,.nogap .foot>*+*{margin-right:8px}
 .nogap .nus .small>svg,.nogap .which>svg{margin-right:6px}
+.nogap .which.guide>svg{margin-right:0;margin-left:6px}
 .nogap .today>*+*{margin-right:10px}
 .nogap .opts button>*+*{margin-right:12px}
 .nogap .picks{margin:4px 0 0 -8px}
@@ -258,6 +260,7 @@ dialog[open]{display:block;z-index:11}
   .foot{grid-column:2;grid-row:3;padding:16px 32px 20px;padding:16px max(32px,calc(50% - 380px)) 20px}
   .bar{top:22px;right:22px;left:22px}
   .which{right:18px;bottom:16px;font-size:17px}
+  .which.guide{left:18px}
   .slide,.flow .slide{padding-right:40px;padding-left:40px}
   .slide .mid{max-width:760px;margin:auto}
   .flow .slide .mid{margin:0 auto}
