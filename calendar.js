@@ -137,6 +137,14 @@ const CAL = (() => {
     } else {
       if (kind === "shacharit") { on("morn", true); on("hoshana", is(h, "tishrei", 21)); on("notoda", is(h, "nisan", 14) || is(h, "tishrei", 9)); }
       on("fast", !!fs); on("fast3", ["gedalia", "tevet", "tamuz"].includes(fs)); on("friday", h.dow === 5);
+      if (kind === "shacharit") {                // the morning has no "eve of" rule, so Friday and the eve of most days keep tachanun
+        const yk = is(h, "tishrei", 9), w = h.dow;
+        on("notach", festive(h)); on("nolam", f.has("notoda") || is(h, "adar", 14, 15) || is(h, "adar1", 14, 15));
+        on("avinu", fs && fs !== "av9" || is(h, "tishrei", 3, 10) && w !== 6 && (!yk || w === 5));      // on the eve of Yom Kippur only when it falls on Shabbat (Rema 604:2)
+        on("d" + w, true); on("monthu", w === 1 || w === 4); on("elul", h.m === "elul" || is(h, "av", 30) || is(h, "tishrei", 1, 21));
+        on("ps83", fs === "gedalia" || fs === "tevet"); on("ps85", is(h, "tishrei", 11)); on("esther", fs === "esther"); on("tamuz17", fs === "tamuz");
+        return { h, f };
+      }
       const next = hebrew(h.n + 1), eve = is(next, "elul", 29) || is(next, "tishrei", 9);
       const no = festive(h) || h.dow === 5 || festive(next) && !eve;
       on("notach", no); on("avinu", !no && (f.has("ayt") || !!fs));

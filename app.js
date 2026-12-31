@@ -24,7 +24,7 @@ const CARDS = {
   birkot: { title: "ברכות השחר", line: "ממודה אני ועד ברכות התורה", kind: "morning", scene: "sunrise", img: "deadsea", pos: "66% 50%", hero: "הברכות הראשונות של היום. אפשר לומר אותן עוד לפני התפילין.", end: { h: "יום טוב", p: "השמש כבר למעלה.", go: [["tefillin", "לטלית ותפילין"], ["shema", "לשמע ישראל"]] } },
   tefillin: { title: "טלית ותפילין", line: "צעד אחרי צעד", kind: "morning", scene: "tefillin", img: "tefillin", pos: "62% 30%", end: { h: "התפילין מונחות", p: "עכשיו זה הזמן לשמע ישראל.", go: [["shacharit", "לתפילת שחרית"], ["shema", "לשמע ישראל"]] } },
   shema: { title: "שמע ישראל", line: "שלוש הפרשיות", kind: "morning", scene: "clouds", img: "clouds", pos: "50% 80%", end: { h: "אמת", p: "יום טוב.", go: [["birkot", "לברכות השחר"]] } },
-  shacharit: { title: "שחרית", line: "עד סוף העמידה, חול", kind: "shacharit", scene: "sunrise", img: "deadsea", pos: "50% 62%", today: 1, end: { h: "סוף העמידה", p: "כאן נעצר הסידור בינתיים. תחנון, אשרי ובא לציון, שיר של יום ועלינו אומרים מסידור אחר, וכך גם הלל, קריאת התורה ומוסף." } },
+  shacharit: { title: "שחרית", line: "תפילת הבוקר, חול", kind: "shacharit", scene: "sunrise", img: "deadsea", pos: "50% 62%", today: 1, end: { h: "יום טוב", p: "תפילת שחרית הסתיימה." } },
   mincha: { title: "מנחה", line: "תפילת אחר הצהריים, חול", kind: "mincha", scene: "sunset", img: "sunset", pos: "30% 50%", hero: "כמה דקות של שקט באמצע היום.", today: 1, end: { h: "ערב טוב", p: "השמש יורדת לאט.", go: [["arvit", "לתפילת ערבית"]] } },
   arvit: { title: "ערבית", line: "תפילת הערב, חול", kind: "arvit", scene: "night", img: "night", pos: "50% 0%", hero: "היום נגמר, והכוכבים יוצאים.", today: 1, end: { h: "לילה טוב", p: "הכוכבים כולם כאן." } },
   mazon: { title: "ברכת המזון", line: "אחרי סעודה עם לחם", kind: "meal", scene: "wheat", img: "wheat", pos: "50% 60%", today: 1, end: { h: "לבריאות", p: "ברכת המזון הסתיימה." } },
@@ -35,7 +35,7 @@ const CARDS = {
 /* names of the day's additions, for the line at the top of a prayer and for its sheet */
 const NAMES = { geshem: "משיב הרוח", matar: "טל ומטר", rc: "ראש חודש", pesach: "חול המועד פסח", sukkot: "חול המועד סוכות", chanuka: "חנוכה", purim: "פורים", ayt: "עשרת ימי תשובה", fast: "תענית ציבור", av9: "תשעה באב", notach: "בלי תחנון", motz: "מוצאי שבת",
   shab: "שבת", pesachD: "פסח", sukkotD: "סוכות", shavuot: "שבועות", rh: "ראש השנה", shmini: "שמיני עצרת" };
-const CHOICES = { shacharit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9"], mincha: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9", "notach"], arvit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "motz"], meal: ["shab", "rc", "pesachD", "shavuot", "sukkotD", "shmini", "rh", "chanuka", "purim"] };
+const CHOICES = { shacharit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9", "notach"], mincha: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "fast", "av9", "notach"], arvit: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka", "purim", "ayt", "motz"], meal: ["shab", "rc", "pesachD", "shavuot", "sukkotD", "shmini", "rh", "chanuka", "purim"] };
 
 /* ---------- small helpers ---------- */
 const app = document.getElementById("app"), live = document.getElementById("live"), sheet = document.getElementById("sheet");
@@ -200,7 +200,7 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p>בראש התפילה אפשר לראות מה הותאם ולשנות. שם גם מסמנים מי שגר בחו״ל, כי שם מתחילים לומר טל ומטר בתאריך אחר.</p>
     <p>בימים שבהם לא אומרים תחנון יש מנהגים שונים, ובספק הולכים לפי בית הכנסת.</p>`) +
   more("מה עוד לא נמצא כאן", `
-    <p>המשך שחרית אחרי העמידה, הלל, תפילות שבת וחג, ספירת העומר, ונוסחים נוספים כמו חב״ד ותימן.</p>
+    <p>הלל, קריאת התורה, מוסף, סליחות, תפילות שבת וחג, ספירת העומר, ונוסחים נוספים כמו חב״ד ותימן.</p>
     <p>המנהגים משתנים בין קהילות גם באותו נוסח. מה שכתוב כאן כללי, ובשאלה של ממש כדאי לשאול רב.</p>`) +
   more("מאיפה הטקסט והתמונות", `
     <p><b>עדות המזרח:</b> סידור עדות המזרח, מהדורת שליח ציבור, דרך ספריא. מוקדש לציבור, CC0.</p>
@@ -276,7 +276,7 @@ function dayFlags(id) {
     const feast = ["shab", "moed", "rh"].some(k => f.has(k)); on("migdol", f.has("shab") || f.has("ytD")); on("migdolE", feast || f.has("rc") || f.has("purim")); on("festive", feast || ["rc", "chanuka", "purim"].some(k => f.has(k)));
   }
   if (touched("av9") && ch.av9) f.add("fast");
-  if (touched("fast") || touched("ayt") || touched("notach") || touched("av9")) on("avinu", !f.has("notach") && (f.has("fast") || f.has("ayt")));
+  if (touched("fast") || touched("ayt") || touched("notach") || touched("av9")) on("avinu", !f.has("notach") && !f.has("av9") && (f.has("fast") || f.has("ayt")));
   if (touched("motz")) on("motzs", f.has("motz"));
   if (id === "shalosh") for (const [k, v] of pairs(picks)) on(k, v);
   return { h, f };
