@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> ## The guiding rule: it must work on every phone
+> New or old iPhone, new or old Android. **No change may break an older phone.** A feature that cannot work there needs a fallback, or it does not go in.
+> The working rules and the checks before each release are in [CLAUDE.md](CLAUDE.md).
+
 <div dir="rtl">
 
 # סידור לכל יום

@@ -100,6 +100,7 @@ let seenLine = false;
 let updated = false;
 try { updated = !!sessionStorage.getItem("siddur.updated"); sessionStorage.removeItem("siddur.updated"); } catch (e) {}
 function refetch() {
+  if (!window.fetch || !window.DOMParser) return Promise.resolve();   // an old browser: the reload alone asks for the newest page
   const get = u => fetch(u, { cache: "reload" }).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
   const all = get("./").then(html => {
     const page = new DOMParser().parseFromString(html, "text/html");
