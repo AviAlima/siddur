@@ -261,8 +261,7 @@ dialog[open]{display:block;z-index:11}
   .nus{top:24px;right:28px;left:auto;width:430px}
   .sec{margin:36px 6px 4px;font-size:23px}
   .cards{grid-template-columns:repeat(4,1fr);grid-gap:18px;gap:18px;padding:10px 0 0}
-  .cards.five{grid-template-columns:repeat(5,1fr);grid-gap:14px;gap:14px}
-  .cards.five .card h2{font-size:27px}
+  .cards.six{grid-template-columns:repeat(3,1fr)}
   .card,.card.wide,.card.low{grid-column:auto;height:236px}
   .card h2,.card.wide h2{font-size:32px}
   .card p{font-size:16px}

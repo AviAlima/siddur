@@ -95,7 +95,7 @@ const CAL = (() => {
   /* which Hebrew day a prayer or a meal belongs to */
   function dayOf(kind, d) {
     const n = dayNumber(d), t = minutes(d);
-    if (kind === "arvit") return hebrew(t < 300 ? n : n + 1);
+    if (kind === "arvit" || kind === "bed") return hebrew(t < 300 ? n : n + 1);
     if (kind === "meal") return hebrew(t >= sunset(d) ? n + 1 : n);
     return hebrew(n);
   }
@@ -113,7 +113,7 @@ const CAL = (() => {
     const next = y + 1, lp = next % 4 === 0 && (next % 100 !== 0 || next % 400 === 0);
     return h.n >= Math.floor(Date.UTC(y, 11, lp ? 6 : 5) / 864e5) + 719163;
   }
-  /* kind: morning, shacharit, mincha, arvit, meal. Answers the set of flags that the texts ask about */
+  /* kind: morning, shacharit, mincha, arvit, bed, meal. Answers the set of flags that the texts ask about */
   function flags(kind, d, abroad) {
     const h = dayOf(kind, d), f = new Set(), on = (k, v) => { if (v) f.add(k); };
     const fest = festival(h, abroad), yt = yomTov(h, abroad), rc = roshChodesh(h), fs = fast(h);
@@ -126,6 +126,12 @@ const CAL = (() => {
       return { h, f };
     }
     if (kind === "morning") { on("morn", d.getHours() < 16); on("av9", fs === "av9"); return { h, f }; }
+    if (kind === "bed") {                        // no confession on a night whose day has no tachanun, and after Shabbat, a festival or Rosh Chodesh only from midnight
+      const was = hebrew(h.n - 1);
+      on("notach", festive(h) || yt); on("aftr", h.dow === 0 || yomTov(was, abroad) || roshChodesh(was)); on("d" + h.dow, true);
+      on("seder", is(h, "nisan", 15) || abroad && is(h, "nisan", 16));
+      return { h, f };
+    }
     const rainNow = rain(h, kind); on("geshem", rainNow); on("tal", !rainNow && !abroad); on("matar", askRain(h, abroad));
     on("pesach", fest === "pesach" && !yt); on("sukkot", fest === "sukkot" && !yt); on("yaale", rc || (fest === "pesach" || fest === "sukkot") && !yt);
     on("av9", fs === "av9");
