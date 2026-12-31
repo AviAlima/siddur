@@ -35,7 +35,7 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("siddur." + k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch (e) {} }
 };
-let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false);
+let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false), notes = !!store.get("notes", false);
 const now = () => new Date();
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const today = () => { const d = now(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
@@ -177,12 +177,16 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p>בעמוד הזה מופיע שם השם. אם מדפיסים אותו, נוהגים בדף בכבוד.</p>`);
 
 /* ---------- turning the text pieces into a page ---------- */
+/* What is read stands out. The title and the explanations (class "ex") wait behind a small sign, or are always open by a setting.
+   What changes the reading itself always shows: NEEDED for notes, WHEN for the line under a title */
+const NEEDED = /:$|^היום|במניין/, WHEN = /^(בימים|תחנון|בעשרת|עשרת|תוספות|בליל|מי שמתארח|למי שנוהג)/;
+const GUIDES = ["tefillin", "shalosh"];                     // step by step screens and choices: always open
 const tag = l => `<span class="tag">${l}</span>`;
 function render(segs, f) {
   const out = [];                                          // each: { p: html } a paragraph, or { h: html } anything else
   for (const s of segs) {
     if (!CAL.test(s.w, f)) continue;
-    if (s.n) { out.push({ h: `<p class="${s.tip ? "tip" : "note"}">${s.n}</p>` }); continue; }
+    if (s.n) { out.push({ h: `<p class="${s.tip ? "tip" : "note"}${s.tip || !NEEDED.test(s.n) ? " ex" : ""}">${s.n}</p>` }); continue; }
     if (s.m) { out.push({ h: `<details class="fold"><summary>${s.m}</summary><div class="in">${render(s.x, f)}</div></details>` }); continue; }
     if (s.li) { out.push({ h: `<ul class="steps">${s.li.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul>` }); continue; }
     if (s.o) { out.push({ h: `${s.g ? `<p class="who">${s.g}</p>` : ""}<p class="open">${s.o}</p><p class="end">${s.e}${s.f ? fem(s.f, 1) : ""}</p>` }); continue; }
@@ -195,12 +199,13 @@ function render(segs, f) {
   return out.map(o => o.h !== undefined ? o.h : (o.who ? `<p class="who">${o.who}</p>` : "") + (o.w ? `<div class="add">${tag(o.l)}<p class="pr">${o.p}</p></div>` : `<p class="pr${o.q ? " quiet" : ""}">${o.p}</p>`)).join("");
 }
 const fem = (w, big) => `${big ? "<br>" : ""}<span class="fem">לאישה: <b>${w}</b></span>`;
-function slideHtml(s, f, extra = "") {
+function slideHtml(s, f, extra = "", open = true) {
   const short = s.hail || s.calm || s.x.some(y => y.o), two = s.x.filter(y => y.g).length > 1;
   let body = render(s.x, f);
   if (s.calm) body = body.replace('class="pr"', 'class="calm"');
   if (s.hail) body = body.replace(/<p class="pr">(?!<span)/, '<p class="end">');
-  return `<section class="slide"><div class="mid${short ? " short" : ""}${two ? " two" : ""}">${extra}<h2 tabindex="-1">${s.h}</h2>${s.c ? `<p class="cap">${s.c}</p>` : ""}${body}</div></section>`;
+  const sign = open ? "" : `<button class="why" data-why aria-expanded="false" aria-label="הסבר: ${s.h.replace(/"/g, "&quot;")}">?</button>`;
+  return `<section class="slide"><div class="mid${short ? " short" : ""}${two ? " two" : ""}${open ? "" : " shut"}">${extra}${sign}<h2 tabindex="-1">${s.h}</h2>${s.c ? `<p class="cap${WHEN.test(s.c) ? " when" : " ex"}">${s.c}</p>` : ""}${body}</div></section>`;
 }
 
 /* ---------- bottom sheet ---------- */
@@ -280,8 +285,9 @@ function wireSizes(box) {
 }
 function viewSheet(redraw) {
   openSheet(`<h2 tabindex="-1" autofocus>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
-    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}</div>`, el => {
+    <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}${sw("כותרות והסברים", notes, "data-notes", "מוצגים תמיד, בלי ללחוץ על הסימן ?")}</div>`, el => {
     wireSizes(el.querySelector(".sizes"));
+    el.querySelector("[data-notes]").onclick = e => { notes = !notes; store.set("notes", notes); e.currentTarget.setAttribute("aria-checked", notes); redraw(); };
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };
   });
 }
@@ -297,7 +303,7 @@ function reader(id, at) {
       <div class="bar"><a class="pill" href="#home">${arrowBack}חזרה</a><button class="pill" data-view aria-label="תצוגה וגודל טקסט"><span class="lg">א</span><span>א</span></button></div>
       <button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button></div>
     ${one ? "" : '<div class="track" aria-hidden="true"><i></i></div>'}
-    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top)).join("")}${endHtml}</div></div>
+    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, notes || GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
     <div class="foot">${one ? '<button class="next">אמרתי</button>' : '<button class="prev">הקודם</button><button class="count" aria-label="תוכן התפילה"></button><button class="next">הבא</button>'}</div>
   </div>`;
   document.title = c.title;
@@ -359,6 +365,7 @@ function reader(id, at) {
     el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { sheet.close(); go(+b.dataset.i, true); });
     requestAnimationFrame(() => { const x = el.querySelector(`[data-i="${cur}"]`); if (x) { x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); } });
   });
+  root.querySelectorAll("[data-why]").forEach(b => b.onclick = () => { const shut = b.parentNode.classList.toggle("shut"); b.setAttribute("aria-expanded", !shut); later(); });
   root.querySelector("[data-view]").onclick = () => viewSheet(redraw);
   root.querySelector("[data-which]").onclick = () => nusSheet(redraw);
   const td = root.querySelector("[data-today]"); if (td) td.onclick = () => todaySheet(id, redraw);

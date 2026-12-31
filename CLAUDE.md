@@ -10,6 +10,7 @@
 - **Detect features, never phone models.** Shims go in `compat.js`.
 - **An extra must fail quietly.** If an effect or a button is not supported, the prayers still open.
 - **Saved choices stay valid.** Do not change the meaning of any `siddur.*` key in `localStorage`.
+- **What is read stands out.** Titles and explanations stay behind the small sign unless the reader turns them on. Only a note that changes the reading itself is always shown.
 - **Do not change the prayer texts** unless asked to.
 - **Raise `?v=` in `index.html`** for every script or style file that changed.
 
