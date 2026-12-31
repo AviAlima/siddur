@@ -96,6 +96,30 @@ function aside(id, h) {
   return `${CAL.name(h)} הוא ${holyName(h)}, וכאן נמצאת תפילת יום חול בלבד.`;
 }
 let seenLine = false;
+/* the quiet line at the very end: fetch every file again past the browser cache, then reload. What is saved on the device stays */
+let updated = false;
+try { updated = !!sessionStorage.getItem("siddur.updated"); sessionStorage.removeItem("siddur.updated"); } catch (e) {}
+function refetch() {
+  const get = u => fetch(u, { cache: "reload" }).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
+  const all = get("./").then(html => {
+    const page = new DOMParser().parseFromString(html, "text/html");
+    return Promise.all([...page.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => get(x.getAttribute("src") || x.getAttribute("href"))));
+  });
+  return Promise.race([all, new Promise((ok, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
+}
+function bindFresh(b) {
+  const say = t => { b.textContent = t; live.textContent = t; };
+  if (updated) { updated = false; say("הגרסה מעודכנת ✓"); }
+  b.onclick = async () => {
+    if (b.getAttribute("aria-disabled") === "true") return;
+    b.setAttribute("aria-disabled", "true"); say("מעדכן…");
+    try {
+      await refetch();
+      try { sessionStorage.setItem("siddur.updated", "1"); } catch (e) {}
+      location.reload();
+    } catch (e) { b.removeAttribute("aria-disabled"); say("לא הצלחנו לעדכן. לנסות שוב"); }
+  };
+}
 function home() {
   const d = now(), h = CAL.dayOf("meal", d), said = done(), first = heroId(d), C = CARDS[first];
   const week = "יום " + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][d.getDay()];
@@ -117,8 +141,10 @@ function home() {
     <h2 class="sec">טוב לדעת</h2>
     ${ABOUT}
     ${DEDICATION.length ? `<p class="dedication">לעילוי נשמת<br>${DEDICATION.map(esc).join("<br>")}</p>` : ""}
+    <button class="fresh" data-fresh>בדיקת עדכון</button>
   </div>`;
   bindNus(app.querySelector(".nus")); seenLine = true;
+  bindFresh(app.querySelector("[data-fresh]"));
   AMBIENT.start(app.querySelector(".hero canvas"), C.img, still());
   document.title = "סידור לכל יום";
 }
