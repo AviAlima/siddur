@@ -83,6 +83,7 @@ svg{display:block}
 .save .ic{flex:0 0 46px;height:46px;margin-left:14px;border-radius:14px;background:var(--cool);display:flex;align-items:center;justify-content:center}
 .save b{display:block;font-size:18px;line-height:1.35}
 .save small{display:block;color:var(--soft);font-size:15px;line-height:1.4}
+dialog{--p14:14px;--p16:16px;--p17:17px} /* windows keep their own size */
 dialog h3{margin-top:12px;font-size:17px}
 .fresh{display:block;min-height:44px;margin:14px auto 0;padding:0 16px;color:var(--soft);font-size:13px;font-weight:400}
 .memory{position:relative;margin-top:38px;padding:96px 0 18px}
