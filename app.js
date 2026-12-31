@@ -229,8 +229,8 @@ function todaySheet(id, redraw) {
   draw();
 }
 function viewSheet(redraw) {
-  const sizes = [[.88, "קטן"], [1, "רגיל"], [1.18, "גדול"], [1.36, "גדול מאוד"]], cur = store.get("size", 1);
-  openSheet(`<h2>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט">${sizes.map(([v, n], i) => `<button data-s="${v}" aria-pressed="${v === cur}" aria-label="${n}" style="font-size:${19 + i * 6}px">א</button>`).join("")}</div>
+  const sizes = [[.64, "הכי קטן", 13], [.76, "קטן מאוד", 16], [.88, "קטן", 19], [1, "רגיל", 25], [1.18, "גדול", 31], [1.36, "גדול מאוד", 37]], cur = store.get("size", 1);
+  openSheet(`<h2>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט">${sizes.map(([v, n, px]) => `<button data-s="${v}" aria-pressed="${v === cur}" aria-label="${n}" style="font-size:${px}px">א</button>`).join("")}</div>
     <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}</div>`, el => {
     el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const v = +b.dataset.s; store.set("size", v); document.documentElement.style.setProperty("--size", v); el.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };
