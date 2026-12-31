@@ -31,8 +31,8 @@ const CHOICES = { mincha: ["geshem", "matar", "rc", "pesach", "sukkot", "chanuka
 /* ---------- small helpers ---------- */
 const app = document.getElementById("app"), live = document.getElementById("live"), sheet = document.getElementById("sheet");
 const store = {
-  get(k, d) { try { const v = JSON.parse(localStorage.getItem("siddur." + k)); return v ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch {} }
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem("siddur." + k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("siddur." + k, JSON.stringify(v)); } catch (e) {} }
 };
 let nus = NUS[store.get("nusach", "")] ? store.get("nusach", "") : "edot", chosen = !!NUS[store.get("nusach", "")], abroad = !!store.get("abroad", false), flow = !!store.get("flow", false);
 const now = () => new Date();
@@ -61,7 +61,7 @@ function bindNus(box) {
     box.classList.add("closing");
     setTimeout(() => { box.classList.remove("closing"); box.innerHTML = nusLine(false); wire(); if (had && quick) box.querySelector("button").focus({ preventScroll: true }); }, still() ? 0 : 420);
   };
-  const wait = ms => { clearTimeout(nusTimer); nusTimer = setTimeout(() => box.contains(document.activeElement) && box.querySelector(":focus-visible") ? wait(3000) : close(false), ms); };
+  const wait = ms => { clearTimeout(nusTimer); nusTimer = setTimeout(() => box.contains(document.activeElement) && COMPAT.keyFocus(box) ? wait(3000) : close(false), ms); };
   const wire = () => {
     box.querySelectorAll("[data-nus]").forEach(b => b.onclick = () => {
       setNus(b.dataset.nus);
@@ -163,7 +163,7 @@ function render(segs, f) {
       last.p += last.w ? (s.l ? ` ${tag(s.l)}` : "") + gap + txt : s.w && !s.z ? `${s.l ? " " + tag(s.l) : ""} <span class="${s.l ? "ins" : ""}">${txt}</span>` : gap + txt;
     } else out.push({ p: (s.q ? `${tag("בלחש")} ` : s.l && !s.w ? `${tag(s.l)} ` : "") + txt, w: s.w && s.l ? s.w : "", l: s.w ? s.l : "", q: s.q, who: s.g });
   }
-  return out.map(o => o.h ?? (o.who ? `<p class="who">${o.who}</p>` : "") + (o.w ? `<div class="add">${tag(o.l)}<p class="pr">${o.p}</p></div>` : `<p class="pr${o.q ? " quiet" : ""}">${o.p}</p>`)).join("");
+  return out.map(o => o.h !== undefined ? o.h : (o.who ? `<p class="who">${o.who}</p>` : "") + (o.w ? `<div class="add">${tag(o.l)}<p class="pr">${o.p}</p></div>` : `<p class="pr${o.q ? " quiet" : ""}">${o.p}</p>`)).join("");
 }
 const fem = (w, big) => `${big ? "<br>" : ""}<span class="fem">לאישה: <b>${w}</b></span>`;
 function slideHtml(s, f, extra = "") {
@@ -264,7 +264,7 @@ function reader(id, at) {
     nxt.textContent = last ? "לדף הראשי" : !flowing && deep ? "להמשיך למטה" : cur < n - 1 ? "הבא" : "סיימתי";
   };
   const place = () => {
-    if (!flowing) { const x = Math.abs(box.scrollLeft) / width(); return { x, i: Math.max(0, Math.min(total - 1, Math.round(x))) }; }
+    if (!flowing) { const x = COMPAT.moved(box) / width(); return { x, i: Math.max(0, Math.min(total - 1, Math.round(x))) }; }
     let i = 0; kids.forEach((k, j) => { if (k.offsetTop - box.offsetTop <= box.scrollTop + 90) i = j; });
     const end = box.scrollHeight - box.clientHeight; if (box.scrollTop >= end - 4) i = total - 1;
     return { x: end > 0 ? box.scrollTop / end * (total - 1) : 0, i };
@@ -289,8 +289,8 @@ function reader(id, at) {
   const go = (i, quick) => {
     i = Math.max(0, Math.min(total - 1, i));
     const behavior = quick || still() ? "auto" : "smooth";
-    if (flowing) box.scrollTo({ top: kids[i].offsetTop - box.offsetTop, behavior });
-    else { kids[i].scrollTop = 0; box.scrollTo({ left: -i * width(), behavior }); }
+    if (flowing) COMPAT.dropTo(box, kids[i].offsetTop - box.offsetTop, behavior);
+    else { kids[i].scrollTop = 0; COMPAT.slideTo(box, i * width(), behavior); }
   };
   const redraw = () => { const t = list[Math.min(cur, n - 1)].h; reader(id, { h: t, i: cur }); };
   let tick = 0;
@@ -300,7 +300,7 @@ function reader(id, at) {
   root.addEventListener("toggle", later, true);
   nxt.onclick = () => {
     const s = flowing ? box : kids[cur];
-    if (!flowing && below(s)) { s.scrollBy({ top: s.clientHeight * .82, behavior: still() ? "auto" : "smooth" }); return; }
+    if (!flowing && below(s)) { COMPAT.dropTo(s, s.scrollTop + s.clientHeight * .82, still() ? "auto" : "smooth"); return; }
     if (one) { markDone(id); location.hash = "#home"; } else if (cur >= total - 1) location.hash = "#home"; else go(cur + 1);
   };
   if (prv) prv.onclick = () => go(cur - 1);
@@ -316,7 +316,7 @@ function reader(id, at) {
     if (sheet.open) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); go(cur + 1); } else if (e.key === "ArrowRight") { e.preventDefault(); go(cur - 1); } else if (e.key === "Escape") location.hash = "#home";
   };
-  onSize = () => { if (!flowing) box.scrollTo({ left: -cur * width(), behavior: "auto" }); later(); };
+  onSize = () => { if (!flowing) COMPAT.slideTo(box, cur * width(), "auto"); later(); };
   if (at) {                                                 // after a change of nusach or of the day: stay at the same place
     if (at.pick) { kids[0].scrollTop = at.top; (root.querySelector(`[data-pick="${at.pick}"]`) || box).focus({ preventScroll: true }); }
     else { const j = list.findIndex(s => s.h === at.h); go(at.i >= n ? n : j >= 0 ? j : Math.min(at.i, n - 1), true); }
@@ -327,7 +327,7 @@ function reader(id, at) {
 }
 /* keep the screen on during a prayer, where the browser allows it */
 async function keepAwake(on) {
-  try { if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } else if (!on && wake) await wake.release(); } catch { wake = null; }
+  try { if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } else if (!on && wake) await wake.release(); } catch (e) { wake = null; }
 }
 
 /* ---------- moving between screens ---------- */
