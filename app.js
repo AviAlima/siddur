@@ -1,4 +1,5 @@
-{
+/* A function and not a bare block: in a block, Safari loses the variables that the functions use, and the page stays empty. */
+(function () {
 const TEXTS = window.SIDDUR;
 
 /* The names at the foot of the home page, each on a line of its own. With no names nothing is shown. */
@@ -346,4 +347,4 @@ document.documentElement.style.setProperty("--size", store.get("size", 1));
 addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (shown === "home" && !app.querySelector(".nus .big")) home(); else if (shown !== "home") keepAwake(true); });
 route();
-}
+})();
