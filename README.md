@@ -31,6 +31,9 @@
 - **חומות ירושלים בלילה:** Navot Miller, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - **שדה חיטה בחולה:** H20, נחלת הכלל
 - **סל ענבים:** Davidbena, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **זריחה בירושלים (גם הצבעים תוקנו):** Ricardo Tulio Gandelman, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- **נטילת ידיים:** PxHere, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **מים נמזגים לכוס:** USEPA, נחלת הכלל
 
 ## הגופנים
 
