@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- A door to the same siddur with other names. Only the names live here: the scripts and the style are read from the main page, so there is nothing to update in this file. -->
+<meta charset="utf-8">
+<title>סידור לכל יום</title>
+<meta name="description" content="סידור פשוט ונעים לכל יום, בנוסח עדות המזרח, אשכנז וספרד.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7fafc" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0d1a27" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-32.png">
+<link rel="icon" type="image/svg+xml" href="../../icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="סידור">
+<script>
+window.SIDDUR_DOOR = {
+  root: "../../",
+  names: [
+    "יוסף בן נג׳יה ז״ל",
+    "יחזקאל בן גורג׳י ז״ל",
+    "פרחה בת טובה ז״ל",
+    "דבי דבורה בת חווה ז״ל"
+  ]
+};
+/* Plain old JavaScript on purpose. The main page is read before anything is drawn, and its own tags are written here in the same order */
+var mainPage = "";
+try {
+  var ask = new XMLHttpRequest();
+  ask.open("GET", "../../", false);
+  ask.setRequestHeader("Cache-Control", "no-cache");      // a new version of the siddur reaches this page at once
+  ask.send();
+  if (ask.status === 200) mainPage = ask.responseText;
+} catch (e) {}
+function tags(find) { return (mainPage.match(find) || []).join("\n").replace(/(src|href)="/g, '$1="../../'); }
+document.write(tags(/<link rel="stylesheet"[^>]*>/g));
+</script>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="sheet"></dialog>
+<p class="vh" id="live" aria-live="polite"></p>
+<script>document.write(tags(/<script src="[^"]*"><\/script>/g));</script>
+<script>
+/* never a white screen, as in the main page */
+(function () {
+  var app = document.getElementById("app");
+  if (!app.firstChild) app.innerHTML = '<p style="padding:48px 24px;font-size:20px;line-height:1.6;text-align:center">הסידור לא נפתח.<br>כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.<br><br><a href="./">לנסות שוב</a></p>';
+})();
+</script>
+</body>
+</html>

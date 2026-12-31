@@ -26,7 +26,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 - **Saved choices stay valid.** Do not change the meaning of any `siddur.*` key in `localStorage`.
 - **What is read stands out.** Titles and explanations are a small grey remark in brackets, always smaller than the prayer, and a setting hides them. A note that changes the reading itself is always shown.
 - **Do not change the prayer texts** unless asked to.
-- **One siddur, several doors.** `good-neighbors/` opens this same siddur with other names. It holds only the names and its own manifest, and reads the list of scripts and styles from the main `index.html`. Never copy code into it. In `app.js` every picture path starts with `ROOT`, and links between screens stay `#id`, so that a reader never falls out to the main address and its names. Check both addresses in every release.
+- **One siddur, several doors.** Each folder in `custom/` (such as `custom/shem-tov/`) opens this same siddur with other names. It holds only the names and its own manifest, and reads the list of scripts and styles from the main `index.html`. Never copy code into it. In `app.js` every picture path starts with `ROOT`, and links between screens stay `#id`, so that a reader never falls out to the main address and its names. Check the main address and a door in every release. `good-neighbors/` only sends an early link on to `custom/shem-tov/`.
 - **Raise `?v=` in `index.html`** for every script or style file that changed.
 
 ## Checks before each release
