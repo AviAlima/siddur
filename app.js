@@ -2,8 +2,11 @@
 (function () {
 const TEXTS = window.SIDDUR;
 
+/* A door is a small page in a folder of its own that opens this same siddur with other names. ROOT is the way from it to the shared files */
+const DOOR = window.SIDDUR_DOOR || {}, ROOT = DOOR.root || "";
+
 /* The names at the foot of the home page, each on a line of its own. With no names nothing is shown. */
-const DEDICATION = [
+const DEDICATION = DOOR.names || [
   "סעידה נדיה בת גזלה רזלה ז״ל",
   "עזרא בן רגינה ז״ל",
   "גילה בת מזל ז״ל",
@@ -137,9 +140,9 @@ try { updated = !!sessionStorage.getItem("siddur.updated"); sessionStorage.remov
 function refetch() {
   if (!window.fetch || !window.DOMParser) return Promise.resolve();   // an old browser: the reload alone asks for the newest page
   const get = u => fetch(u, { cache: "reload" }).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
-  const all = get("./").then(html => {
+  const all = Promise.all([get(ROOT || "./"), ROOT && get("./")]).then(([html]) => {
     const page = new DOMParser().parseFromString(html, "text/html");
-    return Promise.all([...page.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => get(x.getAttribute("src") || x.getAttribute("href"))));
+    return Promise.all([...page.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => get(ROOT + (x.getAttribute("src") || x.getAttribute("href")))));
   });
   return Promise.race([all, new Promise((ok, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
 }
@@ -160,12 +163,12 @@ function home() {
   const week = "יום " + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][d.getDay()];
   const tick = (id, txt) => said.includes(id) ? '<span class="said">נאמר היום ✓</span>' : txt;
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
-  const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
+  const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="${ROOT}img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
   const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => x !== first);
   rest.splice(2, 0, "shacharit");   // a full row between two pairs, so the grid has no holes
   app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
     <div class="hero"><a href="#${first}">
-        <span class="pic"><img src="img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
+        <span class="pic"><img src="${ROOT}img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
         <div class="main"><div class="top">${hello(d.getHours())}, ${week}, ${CAL.name(h)}</div><h1 tabindex="-1">${C.title}</h1>
           <p>${tick(first, C.hero)}</p><span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span></div></a>
       <div class="nus">${nusLine(!chosen && !seenLine)}</div></div>
@@ -339,7 +342,7 @@ function viewSheet(redraw) {
 }
 function reader(id, at) {
   const c = CARDS[id], { h, f } = dayFlags(id), day = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
-  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%" }[c.scene] || "50% 50%"}">`;
+  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="${ROOT}img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%" }[c.scene] || "50% 50%"}">`;
   const endHtml = c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
   const total = n + (endHtml ? 1 : 0), one = total === 1;
   const top = (aside(id, h) ? `<p class="tip first">${aside(id, h)}</p>` : "") + (c.today ? todayLine(id, h, f) : "");
