@@ -64,6 +64,24 @@ function setNus(k) { nus = k; chosen = true; store.set("nusach", k); live.textCo
 
 /* ---------- home ---------- */
 let nusTimer = 0;
+/* saving to the home screen. Chrome on Android hands over its own question (offer), an iPhone lets only the person do it, so there the steps are shown */
+let offer = null;
+const saved = () => navigator.standalone === true || !!window.matchMedia && matchMedia("(display-mode:standalone)").matches;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e; });
+addEventListener("appinstalled", () => { offer = null; const b = app.querySelector("[data-save]"); if (b) b.parentNode.removeChild(b); });
+const ico = d => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO = { share: ico('<path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/>'), plus: ico('<rect x="3" y="3" width="18" height="18" rx="4.500"/><path d="M12 8v8M8 12h8"/>'), ok: ico('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+  dots: ico('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.400"/>'), phone: ico('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 8v6M9 11h6"/>') };
+const steps = list => `<ol class="save">${list.map(([i, t, s]) => `<li><span class="ic">${ICO[i]}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>`;
+const SAVE = {
+  ios: ["באייפון", steps([["share", "לוחצים על שיתוף", "בדפדפן Safari, בסרגל הכפתורים. לא רואים אותו? לוחצים קודם על שלוש הנקודות"], ["plus", "בוחרים ״הוספה למסך הבית״", "אם לא רואים, גוללים את הרשימה למטה"], ["ok", "לוחצים ״הוסף״", "למעלה בפינה"]])],
+  android: ["באנדרואיד", steps([["dots", "פותחים את תפריט הדפדפן", "ב-Chrome: שלוש הנקודות למעלה"], ["plus", "בוחרים ״הוספה למסך הבית״", "לפעמים כתוב ״התקנת האפליקציה״"], ["ok", "מאשרים", "והסידור מופיע בין האפליקציות"]])]
+};
+function saveSheet() {
+  if (offer) { const o = offer; offer = null; o.prompt(); return; }
+  const [a, b] = "standalone" in navigator ? [SAVE.ios, SAVE.android] : [SAVE.android, SAVE.ios];      // only an iPhone or iPad browser has this property
+  openSheet(`<h2 tabindex="-1" autofocus>שמירה במסך הבית</h2><p class="cap">הסידור ייפתח במסך מלא, כמו אפליקציה.</p><h3>${a[0]}</h3>${a[1]}<details class="fold"><summary>${b[0]}</summary><div class="in">${b[1]}</div></details>`, () => {});
+}
 function nusLine(open) {
   return open ? `<div class="big" role="group" aria-label="בחירת נוסח"><div class="q">באיזה נוסח להציג?</div><div class="row">${pairs(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}">${v}</button>`).join("")}</div></div>`
     : `<button class="small" data-open aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button>`;
@@ -153,12 +171,14 @@ function home() {
     <h2 class="sec">ברכות</h2>
     <div class="cards">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
+    ${saved() ? "" : `<button class="keep" data-save>${ICO.phone}<span>שמירת הסידור במסך הבית</span></button>`}
     ${ABOUT}
     ${DEDICATION.length ? `<div class="memory">${CANDLE}<p class="dedication">לעילוי נשמת<br>${DEDICATION.map(esc).join("<br>")}</p></div>` : ""}
     <button class="fresh" data-fresh>בדיקת עדכון</button>
   </div>`;
   bindNus(app.querySelector(".nus")); seenLine = true;
   bindFresh(app.querySelector("[data-fresh]"));
+  const sv = app.querySelector("[data-save]"); if (sv) sv.onclick = saveSheet;
   AMBIENT.start(app.querySelector(".hero canvas"), C.img, still());
   document.title = "סידור לכל יום";
 }
@@ -425,6 +445,10 @@ function route() {
   if (sheet.open) sheet.close();
   if (CARDS[id]) { shown = id; reader(id); keepAwake(true); }
   else { const back = shown && shown !== "home"; shown = "home"; keepAwake(false); home(); window.scrollTo(0, back ? homeY : 0); if (back) app.querySelector("h1").focus({ preventScroll: true }); }
+  if (id === "save") {                                      // a link that opens the steps. The address is cleaned, so that the saved icon opens the siddur itself
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (!saved()) saveSheet();
+  }
 }
 setSize(+store.get("size", 1) || 1);
 addEventListener("hashchange", route);
