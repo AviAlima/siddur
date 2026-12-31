@@ -1,0 +1,34 @@
+<div dir="rtl">
+
+# סידור לכל יום
+
+סידור פשוט לטלפון, עם ניקוד, בשלושה נוסחים: עדות המזרח, אשכנז וספרד.
+
+יש בו ברכות השחר, טלית ותפילין, שמע ישראל, מנחה וערבית של חול, ברכת המזון, מעין שלוש, בורא נפשות ואשר יצר. התוספות של היום מופיעות לבד לפי הלוח העברי, שמחושב במכשיר עצמו.
+
+אין בו תפילת שחרית מלאה, תפילות שבת וחג וספירת העומר. המנהגים משתנים בין קהילות, ובשאלה של ממש כדאי לשאול רב.
+
+## הטקסטים
+
+- **עדות המזרח:** Siddur Edot HaMizrach, Shaliehsaboo Edition, דרך ספריא, CC0.
+- **אשכנז וספרד:** The Metsudah Siddur, 1981, Metsudah Publications, דרך ספריא, CC BY.
+- **המילים ״גפנה״ ו״פרותיה״ במעין שלוש:** סידור דעת, נחלת הכלל.
+- **שינויים:** הטקסט חולק למסכים, הוסרו טעמי המקרא וכוונות בניקוד השם, ותוקנו טעויות ניקוד בודדות.
+
+## התמונות
+
+כולן מוויקישיתוף, וכולן נחתכו. תמונות ברישיון BY-SA נשארות באותו רישיון גם אחרי החיתוך.
+
+- **זריחה בים המלח:** Grauesel, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **עננים בזריחה:** ישראל פוגל, פיקיוויקי, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)
+- **תפילין בירושלים:** Benjamín Núñez González, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **שקיעה בתל אביב:** Josh Adamski, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **חומות ירושלים בלילה:** Navot Miller, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **שדה חיטה בחולה:** H20, נחלת הכלל
+- **סל ענבים:** Davidbena, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## הגופנים
+
+Frank Ruhl Libre ו-Assistant, ברישיון SIL Open Font. הרישיונות המלאים נמצאים בתיקייה fonts.
+
+</div>
