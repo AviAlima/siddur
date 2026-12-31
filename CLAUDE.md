@@ -20,6 +20,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 - **Keep `app.js` inside its function wrapper.** Without it Safari fails with a white screen, while Chrome works.
 - **CSS: write the plain value first, then the modern one.** This covers `env()`, `min()`, `svh`, `inset` and flex `gap` (see the `.nogap` rules).
 - **Never put `var()` inside `max()`, `min()` or `clamp()`.** An old browser does not skip such a line: it drops the whole property, and the plain value before it is lost too. This once froze the text size on old phones. Count the value in JavaScript, as `setSize()` does.
+- **The yellow focus frame is for a keyboard only**, through the `.keys` class. Do not use `:focus-visible`: Safari then frames a button nobody chose when a window opens.
 - **Detect features, never phone models.** Shims go in `compat.js`.
 - **An extra must fail quietly.** If an effect or a button is not supported, the prayers still open.
 - **Saved choices stay valid.** Do not change the meaning of any `siddur.*` key in `localStorage`.

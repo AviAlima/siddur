@@ -33,8 +33,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{text-decoration:none;color:inherit}
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-h1:focus,h2:focus{outline:none}
+/* the yellow frame is for a keyboard only (.keys, see compat.js). By itself a browser also frames a button that nobody chose when a window opens */
+:focus{outline:none}
+.keys :focus{outline:3px solid var(--sun);outline-offset:3px}
+.keys h1:focus,.keys h2:focus{outline:none}
 svg{display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

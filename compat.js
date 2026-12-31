@@ -10,6 +10,10 @@ const COMPAT = (() => {
   if (row.scrollHeight !== 1) root.classList.add("nogap");
   document.body.removeChild(row);
 
+  /* is a keyboard in use, or a finger or a mouse */
+  document.addEventListener("keydown", e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) root.classList.add("keys"); }, true);
+  ["pointerdown", "mousedown", "touchstart"].forEach(n => document.addEventListener(n, () => root.classList.remove("keys"), { capture: true, passive: true }));
+
   /* focus without a jump of the page: iPhone before 15 */
   let keeps = false;
   document.createElement("div").focus({ get preventScroll() { keeps = true; return true; } });
@@ -85,7 +89,7 @@ const COMPAT = (() => {
     dropTo(el, top, behavior) {
       if (smooth && el.scrollTo) el.scrollTo({ top, behavior }); else el.scrollTop = top;
     },
-    /* the keyboard focus inside a box: iPhone before 15.4 does not know the selector */
-    keyFocus(el) { try { return el.querySelector(":focus-visible"); } catch (e) { return null; } }
+    /* the keyboard focus inside a box */
+    keyFocus: el => root.classList.contains("keys") ? el.querySelector(":focus") : null
   };
 })();
