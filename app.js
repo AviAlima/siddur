@@ -255,11 +255,33 @@ function todaySheet(id, redraw) {
   };
   draw();
 }
+/* text sizes: [scale, name, size of the sample letter]. Four are shown at a time and the arrows move the row by one.
+   People have these scales saved on their phones: add new ones, never change or remove one */
+const SIZES = [[.45, "הכי קטן", 10], [.54, "זעיר מאוד", 12], [.64, "זעיר", 14], [.76, "קטן מאוד", 16], [.88, "קטן", 19], [1, "רגיל", 25], [1.18, "גדול", 31], [1.36, "גדול מאוד", 37], [1.58, "הכי גדול", 43]];
+function wireSizes(box) {
+  const four = [...box.querySelectorAll("[data-s]")], less = box.querySelector("[data-less]"), plus = box.querySelector("[data-plus]"), last = SIZES.length - 1;
+  const saved = store.get("size", 1), found = SIZES.findIndex(x => x[0] === saved);
+  let at = found < 0 ? 5 : found, from = Math.max(Math.min(4, at), at - 3);      // the chosen size, and the first of the four on show
+  const draw = () => {
+    four.forEach((b, i) => { const [v, n, px] = SIZES[from + i]; b.dataset.s = v; b.style.fontSize = px + "px"; b.setAttribute("aria-label", n); b.setAttribute("aria-pressed", from + i === at); });
+    less.setAttribute("aria-disabled", at === 0); plus.setAttribute("aria-disabled", at === last);
+  };
+  const pick = to => { at = to; store.set("size", SIZES[at][0]); document.documentElement.style.setProperty("--size", SIZES[at][0]); live.textContent = "גודל " + SIZES[at][1]; draw(); };
+  const step = by => {
+    if (at + by < 0 || at + by > last) return;
+    const was = from;
+    from = Math.max(0, Math.min(last - 3, from + by)); pick(at + by);
+    box.classList.remove("to-less", "to-plus");
+    if (from !== was) { void box.offsetWidth; box.classList.add(by < 0 ? "to-less" : "to-plus"); }
+  };
+  four.forEach((b, i) => { b.onclick = () => pick(from + i); });
+  less.onclick = () => step(-1); plus.onclick = () => step(1);
+  draw();
+}
 function viewSheet(redraw) {
-  const sizes = [[.64, "הכי קטן", 13], [.76, "קטן מאוד", 16], [.88, "קטן", 19], [1, "רגיל", 25], [1.18, "גדול", 31], [1.36, "גדול מאוד", 37]], cur = store.get("size", 1);
-  openSheet(`<h2>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט">${sizes.map(([v, n, px]) => `<button data-s="${v}" aria-pressed="${v === cur}" aria-label="${n}" style="font-size:${px}px">א</button>`).join("")}</div>
+  openSheet(`<h2>תצוגה</h2><div class="sizes" role="group" aria-label="גודל הטקסט"><button class="step" data-less aria-label="להקטין">${arrowBack}</button>${"<button data-s>א</button>".repeat(4)}<button class="step" data-plus aria-label="להגדיל">${arrow}</button></div>
     <div class="opts" style="margin-top:14px">${sw("גלילה ברצף", flow, "data-flow", "כל התפילה בעמוד אחד, בלי מעבר בין מסכים")}</div>`, el => {
-    el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const v = +b.dataset.s; store.set("size", v); document.documentElement.style.setProperty("--size", v); el.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    wireSizes(el.querySelector(".sizes"));
     el.querySelector("[data-flow]").onclick = e => { flow = !flow; store.set("flow", flow); e.currentTarget.setAttribute("aria-checked", flow); redraw(); };
   });
 }

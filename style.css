@@ -132,13 +132,13 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .fem b{font-family:var(--pray);font-weight:700;font-size:1.3em}
 .quiet{color:var(--soft)}
 .short{text-align:center}
-.short .open{font-family:var(--pray);font-weight:500;font-size:calc(24px * var(--size));line-height:1.55;margin-top:18px}
+.short .open{font-family:var(--pray);font-weight:500;font-size:calc(24px * var(--size));font-size:max(12px,calc(24px * var(--size)));line-height:1.55;margin-top:18px}
 .short .end{font-family:var(--pray);font-weight:700;font-size:calc(42px * var(--size));line-height:1.4;margin-top:4px;text-wrap:balance}
 .short .calm{font-family:var(--pray);font-weight:500;font-size:calc(35px * var(--size));line-height:1.6;margin-top:16px}
-.short .pr.quiet{font-size:calc(24px * var(--size));margin-top:18px}
+.short .pr.quiet{font-size:calc(24px * var(--size));font-size:max(12px,calc(24px * var(--size)));margin-top:18px}
 .who{margin-top:18px;font-weight:700;font-size:16px}
 .who+.open{margin-top:4px}
-.two .open{font-size:calc(21px * var(--size))}
+.two .open{font-size:calc(21px * var(--size));font-size:max(12px,calc(21px * var(--size)))}
 .two .end{font-size:calc(32px * var(--size));margin-top:0}
 .note{color:var(--soft);font-size:16px;line-height:1.45;margin-top:14px}
 .note+.pr{margin-top:4px}
@@ -147,7 +147,7 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .fold{margin-top:16px;border-radius:16px;background:var(--cool);text-align:right}
 .fold summary{min-height:48px;padding:12px 16px 12px 44px;font-weight:700;font-size:16px;line-height:1.45}
 .fold .in{padding:0 16px 16px}
-.fold .pr{font-size:calc(23px * var(--size));margin-top:8px}
+.fold .pr{font-size:calc(23px * var(--size));font-size:max(12px,calc(23px * var(--size)));margin-top:8px}
 .steps{list-style:none;margin-top:10px;text-align:right}
 .steps li{padding:12px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.45}
 .steps li:first-child{border-top:0}
@@ -186,13 +186,19 @@ dialog .cap{margin-top:4px}
 .tick{flex:0 0 auto;font-weight:700;color:var(--ok)}
 .sizes{display:flex;gap:8px;margin-top:10px}
 .sizes button{flex:1 1 0;min-height:60px;border-radius:16px;border:1.5px solid var(--line);font-family:var(--pray);font-weight:700}
+.sizes .step{position:relative;z-index:1;flex:0 0 34px;width:34px;padding:0;border:0;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.sizes .step[aria-disabled="true"]{opacity:.25;cursor:default}
 .sizes button[aria-pressed="true"]{border-color:var(--sun);background:var(--tint);color:var(--tint-ink)}
+@keyframes to-less{from{transform:translateX(30%);opacity:.3}}
+@keyframes to-plus{from{transform:translateX(-30%);opacity:.3}}
 @media (prefers-reduced-motion:no-preference){
   .go:active,.next:active,.pill:active,.prev:active,.card:active,.btn:active{transform:scale(.97)}
   .go,.next,.pill,.prev,.card,.btn{transition:transform .15s ease-out}
   .nus .big{transition:opacity .45s ease,transform .45s ease}
   .nus.closing .big{opacity:0;transform:translateY(-10px) scale(.96)}
   .nus .small{animation:show .5s ease both}
+  .to-less [data-s]{animation:to-less .22s ease-out}
+  .to-plus [data-s]{animation:to-plus .22s ease-out}
   dialog[open]{animation:rise .24s ease-out}
   .sw::after{transition:right .18s}
 }
