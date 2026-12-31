@@ -31,7 +31,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 ## Checks before each release
 
 1. Every script parses as ES2015.
-2. All eleven prayers open in all three versions (edot, ashk, sfard), with no errors.
+2. All twelve prayers open in all three versions (edot, ashk, sfard), with no errors.
 3. Safari as well as Chrome: a pass in Chrome alone does not count.
 4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide. A modern function that holds a variable must fail there as it does on a real phone, not just be deleted. Measure the text at every size and compare it with a new phone.
 5. A computer screen, and dark mode.
