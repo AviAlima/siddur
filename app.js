@@ -120,6 +120,19 @@ function heroId(d) {
   return t >= 720 && t < CAL.sunset(d) + 15 ? "mincha" : "arvit";
 }
 const holyName = h => h.dow === 6 ? "שבת" : CAL.festival(h, abroad) === "yk" ? "יום הכיפורים" : CAL.yomTov(h, abroad) ? "חג" : "";
+/* the holy day it is now: it comes in at sunset, and goes out only 40 minutes after the next one */
+function holyNow(d) {
+  const h = CAL.dayOf("meal", d), t = CAL.minutes(d), end = CAL.sunset(d);
+  if (holyName(h)) return h;
+  const was = CAL.dayOf("morning", d);
+  return t >= end && t < end + 40 && holyName(was) ? was : null;
+}
+/* its greeting in place of the big prayer card, which offers a weekday prayer */
+function greet(h) {
+  const f = CAL.festival(h, abroad), all = "הברכות וכל השאר כאן למטה.";
+  const t = f === "yk" ? ["יום הכיפורים", "גמר חתימה טובה."] : f === "rh" ? ["שנה טובה", all] : ["חג שמח", all];
+  return h.dow !== 6 || f === "yk" ? t : ["שבת שלום", CAL.yomTov(h, abroad) ? `ו${t[0]}. ${all}` : all];
+}
 /* when tefillin are not worn now: a few words for the card and for the top of its screens */
 function tefillinNote(d) {
   const h = CAL.dayOf("morning", d), t = CAL.minutes(d);
@@ -167,22 +180,23 @@ function bindFresh(b) {
   };
 }
 function home() {
-  const d = now(), h = CAL.dayOf("meal", d), said = done(), first = heroId(d), C = CARDS[first];
-  const week = "יום " + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][d.getDay()];
+  const d = now(), hd = holyNow(d), h = hd || CAL.dayOf("meal", d), said = done(), first = heroId(d), C = CARDS[first];
+  const week = (hd && hd.dow !== d.getDay() ? "ליל " : "יום ") + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][hd ? hd.dow : d.getDay()];
   const tick = (id, txt) => said.includes(id) ? '<span class="said">נאמר היום ✓</span>' : txt;
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
   const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="${ROOT}img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
-  const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => x !== first);
+  const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => hd || x !== first);
   rest.splice(2, 0, "shacharit");   // a full row between two pairs, so the grid has no holes
+  const hi = hd && greet(hd), box = (top, h1, p, go) => `<span class="pic"><img src="${ROOT}img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
+        <div class="main"><div class="top">${top}</div><h1 tabindex="-1">${h1}</h1>
+          <p>${p}</p>${go}</div>`, top = `${hello(d.getHours())}, ${week}, ${CAL.name(h)}`;
   app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
-    <div class="hero"><a href="#${first}">
-        <span class="pic"><img src="${ROOT}img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
-        <div class="main"><div class="top">${hello(d.getHours())}, ${week}, ${CAL.name(h)}</div><h1 tabindex="-1">${C.title}</h1>
-          <p>${tick(first, C.hero)}</p><span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span></div></a>
+    <div class="hero">${hi ? `<div class="box">${box(top, hi[0], hi[1], "")}</div>` :
+      `<a href="#${first}">${box(top, C.title, tick(first, C.hero), `<span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span>`)}</a>`}
       <div class="nus">${nusLine(!chosen && !seenLine)}</div></div>
     ${holy ? `<p class="notice">${holy} שחרית, מנחה וערבית כאן הן של יום חול, ותפילות השבת והחג לא נמצאות בעמוד.</p>` : ""}
     <h2 class="sec">תפילות היום</h2>
-    <div class="cards six">${rest.map(x => card(x, x === "shacharit" ? "wide" : "")).join("")}${card("bed", "wide low")}</div>
+    <div class="cards six">${rest.map(x => card(x, x === "shacharit" ? "wide" : hd && x === "arvit" ? "low" : "")).join("")}${card("bed", hd ? "low full" : "wide low")}</div>
     <h2 class="sec">ברכות</h2>
     <div class="cards six">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}${card("storm", "low")}${card("road", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
