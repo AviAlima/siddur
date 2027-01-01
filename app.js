@@ -129,9 +129,17 @@ function holyNow(d) {
 }
 /* its greeting in place of the big prayer card, which offers a weekday prayer */
 function greet(h) {
-  const f = CAL.festival(h, abroad), all = "הברכות וכל השאר כאן למטה.";
-  const t = f === "yk" ? ["יום הכיפורים", "גמר חתימה טובה."] : f === "rh" ? ["שנה טובה", all] : ["חג שמח", all];
-  return h.dow !== 6 || f === "yk" ? t : ["שבת שלום", CAL.yomTov(h, abroad) ? `ו${t[0]}. ${all}` : all];
+  const f = CAL.festival(h, abroad);
+  const t = f === "yk" ? ["יום הכיפורים", "גמר חתימה טובה"] : f === "rh" ? ["שנה טובה", ""] : ["חג שמח", ""];
+  return h.dow !== 6 || f === "yk" ? t : ["שבת שלום", CAL.yomTov(h, abroad) ? "ו" + t[0] : ""];
+}
+/* what the home page shows depends on the clock. Nothing of it is stored: a page left open is drawn again when this changes, with or without internet */
+let drawn = "";
+const moment = d => { const hd = holyNow(d); return [d.getDate(), CAL.dayOf("meal", d).n, hd ? hd.n : heroId(d)].join(); };
+function onTime() {
+  if (document.hidden || shown !== "home" || moment(now()) === drawn) return;
+  const y = window.scrollY || window.pageYOffset || 0;
+  home(); window.scrollTo(0, y);
 }
 /* when tefillin are not worn now: a few words for the card and for the top of its screens */
 function tefillinNote(d) {
@@ -187,9 +195,10 @@ function home() {
   const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="${ROOT}img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
   const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => hd || x !== first);
   rest.splice(2, 0, "shacharit");   // a full row between two pairs, so the grid has no holes
+  drawn = moment(d);
   const hi = hd && greet(hd), box = (top, h1, p, go) => `<span class="pic"><img src="${ROOT}img/${C.img}.jpg" alt="" style="object-position:${C.pos}"><canvas aria-hidden="true"></canvas></span><span class="veil"></span><span class="shade"></span>
         <div class="main"><div class="top">${top}</div><h1 tabindex="-1">${h1}</h1>
-          <p>${p}</p>${go}</div>`, top = `${hello(d.getHours())}, ${week}, ${CAL.name(h)}`;
+          ${p && `<p>${p}</p>`}${go}</div>`, top = `${hello(d.getHours())}, ${week}, ${CAL.name(h)}`;
   app.innerHTML = `<div class="wash ${AMBIENT.part(d)}" aria-hidden="true"><i></i><i></i></div><div class="home">
     <div class="hero">${hi ? `<div class="box">${box(top, hi[0], hi[1], "")}</div>` :
       `<a href="#${first}">${box(top, C.title, tick(first, C.hero), `<span class="go">${said.includes(first) ? "לפתוח שוב" : "מתחילים"}${arrow}</span>`)}</a>`}
@@ -484,7 +493,9 @@ function route() {
 }
 setSize(+store.get("size", 1) || 1);
 addEventListener("hashchange", route);
-document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (shown === "home" && !app.querySelector(".nus .big")) home(); else if (shown !== "home") keepAwake(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (shown === "home" && !app.querySelector(".nus .big")) home(); else if (shown !== "home") keepAwake(true); else onTime(); });
+["pageshow", "focus"].forEach(x => addEventListener(x, onTime));
+setInterval(onTime, 30000);
 route();
 
 /* opening without internet, where the phone knows how (see sw.js). It starts after the page is ready, and fails quietly.

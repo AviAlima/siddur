@@ -1,6 +1,16 @@
-# The guiding rule: it must work on every phone
+# The guiding rule: it must work on every phone, and without internet
 
 **This comes before any feature, effect or cleanup.** Many of the people who pray from this page, in the Haredi public above all, use **old iPhones with old iOS versions that will never be updated**. For them this is the main case, not an exception. New or old iPhone, new or old Android: every change must keep all of them working. If something cannot work on an old phone, give it a fallback or leave it out.
+
+**Who we build for:** people with old phones, who keep Shabbat, and who sometimes have no internet. What matters is an experience that simply works for them. Everything beyond that is a bonus.
+
+**Before every change, ask these three questions, and check the answers before publishing:**
+
+1. **What happens on an old phone?** It must keep working there as it did before the change.
+2. **What happens with no internet, or a weak one?** A phone that keeps a copy must still open and show the right thing. A phone that cannot keep one must behave as it did before.
+3. **Can something old get stuck?** A kept copy, a page left open for days, or an icon opened after a week must not show yesterday's date, greeting or prayer. Anything that depends on the day is worked out from the clock when it is shown, never stored.
+
+If a change would break any of these, do not publish it. Nothing that already works may be lost for something new.
 
 ## What must never break on an old phone
 
@@ -38,6 +48,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide. A modern function that holds a variable must fail there as it does on a real phone, not just be deleted. Measure the text at every size and compare it with a new phone.
 5. A computer screen, and dark mode.
 6. Opening with no internet at both addresses, a phone that cannot keep a copy, a full storage, and a new version that replaces the kept one.
+   Also a page left open, and a kept copy opened later, across the start and the end of Shabbat and a holiday: the greeting must change by itself.
 7. After publishing, the live files match the repository.
 
 Simulation is not a real old phone. Say so when reporting what was checked.
