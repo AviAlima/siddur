@@ -27,6 +27,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 - **What is read stands out.** Titles and explanations are a small grey remark in brackets, always smaller than the prayer, and a setting hides them. A note that changes the reading itself is always shown.
 - **Do not change the prayer texts** unless asked to.
 - **One siddur, several doors.** Each folder in `custom/` (such as `custom/shem-tov/`) opens this same siddur with other names. It holds only the names and its own manifest, and reads the list of scripts and styles from the main `index.html`. Never copy code into it. In `app.js` every picture path starts with `ROOT`, and links between screens stay `#id`, so that a reader never falls out to the main address and its names. Check the main address and a door in every release. `good-neighbors/` only sends an early link on to `custom/shem-tov/`.
+- **Opening without internet** is done by `sw.js`. It finds the files to keep by reading `index.html`, `style.css` and the `img: "name"` entries of `app.js`, so there is no list to update. Pictures and fonts are kept by name: to replace one, give it a new name. Never delete `sw.js`; its head says how to switch it off.
 - **Raise `?v=` in `index.html`** for every script or style file that changed.
 
 ## Checks before each release
@@ -36,6 +37,7 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 3. Safari as well as Chrome: a pass in Chrome alone does not count.
 4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide. A modern function that holds a variable must fail there as it does on a real phone, not just be deleted. Measure the text at every size and compare it with a new phone.
 5. A computer screen, and dark mode.
-6. After publishing, the live files match the repository.
+6. Opening with no internet at both addresses, a phone that cannot keep a copy, a full storage, and a new version that replaces the kept one.
+7. After publishing, the live files match the repository.
 
 Simulation is not a real old phone. Say so when reporting what was checked.

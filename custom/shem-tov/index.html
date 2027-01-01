@@ -26,8 +26,8 @@ window.SIDDUR_DOOR = {
   ]
 };
 /* Plain old JavaScript on purpose. The main page is read before anything is drawn, and its own tags are written here in the same order */
-var mainPage = "";
-try {
+var mainPage = "";      // sw.js fills this very line when it opens the page without internet
+if (!mainPage) try {
   var ask = new XMLHttpRequest();
   ask.open("GET", "../../", false);
   ask.setRequestHeader("Cache-Control", "no-cache");      // a new version of the siddur reaches this page at once

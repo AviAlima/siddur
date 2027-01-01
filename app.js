@@ -139,13 +139,20 @@ let seenLine = false;
 let updated = false;
 try { updated = !!sessionStorage.getItem("siddur.updated"); sessionStorage.removeItem("siddur.updated"); } catch (e) {}
 function refetch() {
-  if (!window.fetch || !window.DOMParser) return Promise.resolve();   // an old browser: the reload alone asks for the newest page
   const get = u => fetch(u, { cache: "reload" }).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
-  const all = Promise.all([get(ROOT || "./"), ROOT && get("./")]).then(([html]) => {
+  const all = !window.fetch || !window.DOMParser ? Promise.resolve() :   // an old browser: the reload alone asks for the newest page
+    Promise.all([get(ROOT || "./"), ROOT && get("./")]).then(([html]) => {
     const page = new DOMParser().parseFromString(html, "text/html");
     return Promise.all([...page.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => get(ROOT + (x.getAttribute("src") || x.getAttribute("href")))));
   });
-  return Promise.race([all, new Promise((ok, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
+  /* where a copy is kept for opening without internet (sw.js), it has to be renewed too before the reload */
+  const kept = navigator.serviceWorker && navigator.serviceWorker.controller;
+  const both = !kept ? all : all.then(() => new Promise((ok, no) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = e => e.data ? ok() : no(new Error("copy"));
+    kept.postMessage(location.href, [c.port2]);
+  }));
+  return Promise.race([both, new Promise((ok, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
 }
 function bindFresh(b) {
   const say = t => { b.textContent = t; live.textContent = t; };
@@ -465,4 +472,29 @@ setSize(+store.get("size", 1) || 1);
 addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (shown === "home" && !app.querySelector(".nus .big")) home(); else if (shown !== "home") keepAwake(true); });
 route();
+
+/* opening without internet, where the phone knows how (see sw.js). It starts after the page is ready, and fails quietly.
+   The kept copy opens first. If a newer version came behind it, the home page shows it by itself, but only while nobody has touched the page. A prayer is never interrupted */
+let touched = false;
+["touchstart", "mousedown", "wheel", "keydown", "scroll"].forEach(x => addEventListener(x, () => { touched = true; }, x === "keydown" ? false : { passive: true }));
+function swap(need) {
+  const mine = [...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(x => x.src || x.href), id = [].concat(need).join();
+  if (!Array.isArray(need) || need.every(u => mine.includes(u)) || touched || shown !== "home") return;
+  try { if (sessionStorage.getItem("siddur.swap") === id) return; sessionStorage.setItem("siddur.swap", id); } catch (e) { return; }      // once for each version, never in a circle
+  location.reload();
+}
+function renew() {
+  const c = new MessageChannel(), old = navigator.serviceWorker.controller;
+  c.port1.onmessage = e => { if (old) swap(e.data); };
+  return navigator.serviceWorker.ready.then(r => r.active.postMessage(location.href, [c.port2]));
+}
+addEventListener("load", () => {
+  try {
+    const sw = navigator.serviceWorker;
+    if (!sw || !/^http/.test(location.protocol)) return;
+    sw.register(ROOT + "sw.js").then(renew).catch(() => {});
+    /* an icon on the home screen may stay open for days: look again when it is opened from the background */
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return; touched = (window.scrollY || 0) > 40; renew().catch(() => {}); });
+  } catch (e) {}
+});
 })();
