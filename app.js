@@ -35,7 +35,8 @@ const CARDS = {
   shalosh: { title: "מעין שלוש", line: "אחרי מזונות, יין ופירות", kind: "meal", scene: "grapes", img: "grapes", pos: "40% 40%", today: 1 },
   nefashot: { title: "בורא נפשות", line: "אחרי שתייה ושאר מאכלים", kind: "meal", scene: "water", img: "water", pos: "50% 60%" },
   yatzar: { title: "אשר יצר", line: "אחרי השירותים", kind: "morning", scene: "netila", img: "netila", pos: "50% 45%" },
-  storm: { title: "ברקים ורעמים", line: "כשרואים ברק או שומעים רעם", kind: "morning", scene: "storm", img: "storm", pos: "50% 0%" }
+  storm: { title: "ברקים ורעמים", line: "כשרואים ברק או שומעים רעם", kind: "morning", scene: "storm", img: "storm", pos: "50% 0%" },
+  road: { title: "תפילת הדרך", line: "כשיוצאים מהעיר", kind: "morning", scene: "road", img: "road", pos: "62% 60%" }
 };
 /* names of the day's additions, for the line at the top of a prayer and for its sheet */
 const NAMES = { geshem: "משיב הרוח", matar: "טל ומטר", rc: "ראש חודש", pesach: "חול המועד פסח", sukkot: "חול המועד סוכות", chanuka: "חנוכה", purim: "פורים", ayt: "עשרת ימי תשובה", fast: "תענית ציבור", av9: "תשעה באב", notach: "בלי תחנון", motz: "מוצאי שבת",
@@ -176,7 +177,7 @@ function home() {
     <h2 class="sec">תפילות היום</h2>
     <div class="cards six">${rest.map(x => card(x, x === "shacharit" ? "wide" : "")).join("")}${card("bed", "wide low")}</div>
     <h2 class="sec">ברכות</h2>
-    <div class="cards five">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}${card("storm", "wide low")}</div>
+    <div class="cards six">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}${card("storm", "low")}${card("road", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
     ${saved() ? "" : `<button class="keep" data-save>${ICO.phone}<span>שמירת הסידור במסך הבית</span></button>`}
     ${ABOUT}
@@ -201,7 +202,8 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p><b>קריאת שמע שעל המיטה:</b> לפני השינה, סמוך ככל האפשר להירדמות.</p>
     <p><b>ברכת המזון:</b> מיד אחרי הסעודה, ובדיעבד כל עוד מרגישים שבעים.</p>
     <p><b>אשר יצר:</b> סמוך ליציאה, ועד חצי שעה.</p>
-    <p><b>ברקים ורעמים:</b> מיד כשרואים או שומעים.</p>`) +
+    <p><b>ברקים ורעמים:</b> מיד כשרואים או שומעים.</p>
+    <p><b>תפילת הדרך:</b> פעם אחת ביום, אחרי שיצאו מהעיר, כשנוסעים למרחק.</p>`) +
   more("איך התוספות של היום מופיעות", `
     <p>העמוד מחשב את התאריך העברי במכשיר עצמו ומציג את מה ששייך ליום: משיב הרוח, טל ומטר, ראש חודש, חנוכה, תעניות ועוד. כל תוספת מסומנת בשם שלה.</p>
     <p>בראש התפילה אפשר לראות מה הותאם ולשנות. שם גם מסמנים מי שגר בחו״ל, כי שם מתחילים לומר טל ומטר בתאריך אחר.</p>
@@ -211,10 +213,10 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p>המנהגים משתנים בין קהילות גם באותו נוסח. מה שכתוב כאן כללי, ובשאלה של ממש כדאי לשאול רב.</p>`) +
   more("מאיפה הטקסט והתמונות", `
     <p><b>עדות המזרח:</b> סידור עדות המזרח, מהדורת שליח ציבור, דרך ספריא. מוקדש לציבור, CC0.</p>
-    <p><b>אשכנז וספרד:</b> The Metsudah Siddur, 1981, Metsudah Publications, דרך ספריא, ברישיון CC BY. המילים ״גפנה״ ו״פרותיה״ במעין שלוש מתוך סידור דעת, נחלת הכלל.</p>
+    <p><b>אשכנז וספרד:</b> The Metsudah Siddur, 1981, Metsudah Publications, דרך ספריא, ברישיון CC BY. המילים ״גפנה״ ו״פרותיה״ במעין שלוש מתוך סידור דעת, נחלת הכלל. תפילת הדרך מתוך הסידור הפתוח של ויקיטקסט, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     <p><b>שינויים:</b> הטקסט חולק למסכים, הוסרו טעמי המקרא וכוונות בניקוד השם, ותוקנו טעויות ניקוד בודדות.</p>
     <p><b>ההלכות:</b> שולחן ערוך, משנה ברורה, כף החיים, בן איש חי ופניני הלכה.</p>
-    <p><b>התמונות, חתוכות, מוויקישיתוף:</b> זריחה בים המלח, Grauesel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. עננים בזריחה, ישראל פוגל, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. תפילין בירושלים, Benjamín Núñez González, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. שקיעה בתל אביב, Josh Adamski, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. חומות ירושלים בלילה, Navot Miller, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. שדה חיטה בחולה, H20, נחלת הכלל. סל ענבים, Davidbena, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. זריחה בירושלים (גם הצבעים תוקנו), Ricardo Tulio Gandelman, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. נטילת ידיים, PxHere, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. ירח מעל גג, W.carter, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ברק עם שחר, דוידי ורדי, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. מים נמזגים לכוס, USEPA, נחלת הכלל. תמונות ברישיון BY-SA נשארות באותו רישיון גם אחרי החיתוך.</p>
+    <p><b>התמונות, חתוכות, מוויקישיתוף:</b> זריחה בים המלח, Grauesel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. עננים בזריחה, ישראל פוגל, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. תפילין בירושלים, Benjamín Núñez González, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. שקיעה בתל אביב, Josh Adamski, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. חומות ירושלים בלילה, Navot Miller, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. שדה חיטה בחולה, H20, נחלת הכלל. סל ענבים, Davidbena, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. זריחה בירושלים (גם הצבעים תוקנו), Ricardo Tulio Gandelman, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. נטילת ידיים, PxHere, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. ירח מעל גג, W.carter, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ברק עם שחר, דוידי ורדי, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. כביש בנגב, Mboesch, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. מים נמזגים לכוס, USEPA, נחלת הכלל. תמונות ברישיון BY-SA נשארות באותו רישיון גם אחרי החיתוך.</p>
     <p><b>הגופנים:</b> Frank Ruhl Libre ו-Assistant, ברישיון SIL Open Font.</p>
     <p>בעמוד הזה מופיע שם השם. אם מדפיסים אותו, נוהגים בדף בכבוד.</p>`);
 
@@ -342,7 +344,7 @@ function viewSheet(redraw) {
 }
 function reader(id, at) {
   const c = CARDS[id], { h, f } = dayFlags(id), day = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
-  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="${ROOT}img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%" }[c.scene] || "50% 50%"}">`;
+  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="${ROOT}img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%", road: "50% 62%" }[c.scene] || "50% 50%"}">`;
   const endHtml = c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
   const total = n + (endHtml ? 1 : 0), one = total === 1;
   const top = (aside(id, h) ? `<p class="tip first">${aside(id, h)}</p>` : "") + (c.today ? todayLine(id, h, f) : "");
