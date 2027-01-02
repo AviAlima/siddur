@@ -36,7 +36,8 @@ const CARDS = {
   nefashot: { title: "בורא נפשות", line: "אחרי שתייה ושאר מאכלים", kind: "meal", scene: "water", img: "water", pos: "50% 60%" },
   yatzar: { title: "אשר יצר", line: "אחרי השירותים", kind: "morning", scene: "netila", img: "netila", pos: "50% 45%" },
   storm: { title: "ברקים ורעמים", line: "כשרואים ברק או שומעים רעם", kind: "morning", scene: "storm", img: "storm", pos: "50% 0%" },
-  road: { title: "תפילת הדרך", line: "כשיוצאים מהעיר", kind: "morning", scene: "road", img: "road", pos: "62% 60%" }
+  road: { title: "תפילת הדרך", line: "כשיוצאים מהעיר", kind: "morning", scene: "road", img: "road", pos: "62% 60%" },
+  tehillim: { title: "תהילים", line: "", kind: "meal", scene: "falls", img: "falls", pos: "50% 62%", end: {} }
 };
 /* names of the day's additions, for the line at the top of a prayer and for its sheet */
 const NAMES = { geshem: "משיב הרוח", matar: "טל ומטר", rc: "ראש חודש", pesach: "חול המועד פסח", sukkot: "חול המועד סוכות", chanuka: "חנוכה", purim: "פורים", ayt: "עשרת ימי תשובה", fast: "תענית ציבור", av9: "תשעה באב", notach: "בלי תחנון", motz: "מוצאי שבת",
@@ -192,7 +193,7 @@ function home() {
   const week = (hd && hd.dow !== d.getDay() ? "ליל " : "יום ") + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][hd ? hd.dow : d.getDay()];
   const tick = (id, txt) => said.includes(id) ? '<span class="said">נאמר היום ✓</span>' : txt;
   const holy = holyName(h) && `עכשיו ${holyName(h)}.`, noTef = tefillinNote(d);
-  const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="${ROOT}img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || c.line)}</p></div></a>`; };
+  const card = (id, cls = "") => { const c = CARDS[id]; return `<a class="card ${cls}" href="#${id}">${c.img ? `<img src="${ROOT}img/${c.img}.jpg" alt="" loading="lazy" style="object-position:${c.pos}">` : SCENES[c.scene]()}<span class="shade"></span><div class="txt"><h2>${c.title}</h2><p>${tick(id, id === "tefillin" && noTef || (id === "tehillim" ? "היום " + psalmRange(psalmToday()) : c.line))}</p></div></a>`; };
   const rest = ["birkot", "tefillin", "shema", "mincha", "arvit"].filter(x => hd || x !== first);
   rest.splice(2, 0, "shacharit");   // a full row between two pairs, so the grid has no holes
   drawn = moment(d);
@@ -206,6 +207,8 @@ function home() {
     ${holy ? `<p class="notice">${holy} שחרית, מנחה וערבית כאן הן של יום חול, ותפילות השבת והחג לא נמצאות בעמוד.</p>` : ""}
     <h2 class="sec">תפילות היום</h2>
     <div class="cards six">${rest.map(x => card(x, x === "shacharit" ? "wide" : hd && x === "arvit" ? "low" : "")).join("")}${card("bed", hd ? "low full" : "wide low")}</div>
+    <h2 class="sec">תהילים</h2>
+    <div class="cards six">${card("tehillim", "wide low full")}</div>
     <h2 class="sec">ברכות</h2>
     <div class="cards six">${card("mazon", "wide")}${card("shalosh", "wide low")}${card("nefashot", "low")}${card("yatzar", "low")}${card("storm", "low")}${card("road", "low")}</div>
     <h2 class="sec">טוב לדעת</h2>
@@ -233,7 +236,8 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
     <p><b>ברכת המזון:</b> מיד אחרי הסעודה, ובדיעבד כל עוד מרגישים שבעים.</p>
     <p><b>אשר יצר:</b> סמוך ליציאה, ועד חצי שעה.</p>
     <p><b>ברקים ורעמים:</b> מיד כשרואים או שומעים.</p>
-    <p><b>תפילת הדרך:</b> פעם אחת ביום, אחרי שיצאו מהעיר, כשנוסעים למרחק.</p>`) +
+    <p><b>תפילת הדרך:</b> פעם אחת ביום, אחרי שיצאו מהעיר, כשנוסעים למרחק.</p>
+    <p><b>תהילים:</b> הספר מחולק לימי החודש העברי, וכך מסיימים אותו בכל חודש. בחודש של 29 יום אומרים ביום האחרון את שני החלקים. יש שנמנעים מלומר בתחילת הלילה, עד חצות, חוץ מלילות שבת וחג.</p>`) +
   more("איך התוספות של היום מופיעות", `
     <p>העמוד מחשב את התאריך העברי במכשיר עצמו ומציג את מה ששייך ליום: משיב הרוח, טל ומטר, ראש חודש, חנוכה, תעניות ועוד. כל תוספת מסומנת בשם שלה.</p>
     <p>בראש התפילה אפשר לראות מה הותאם ולשנות. שם גם מסמנים מי שגר בחו״ל, כי שם מתחילים לומר טל ומטר בתאריך אחר.</p>
@@ -244,9 +248,10 @@ const ABOUT = more("קודם ברכות או קודם תפילין", `
   more("מאיפה הטקסט והתמונות", `
     <p><b>עדות המזרח:</b> סידור עדות המזרח, מהדורת שליח ציבור, דרך ספריא. מוקדש לציבור, CC0.</p>
     <p><b>אשכנז וספרד:</b> The Metsudah Siddur, 1981, Metsudah Publications, דרך ספריא, ברישיון CC BY. המילים ״גפנה״ ו״פרותיה״ במעין שלוש מתוך סידור דעת, נחלת הכלל. תפילת הדרך מתוך הסידור הפתוח של ויקיטקסט, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+    <p><b>תהילים:</b> מקרא על פי המסורה, ויקיטקסט, דרך ספריא, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. הוסרו הטעמים והמתגים, והמילים כתובות כפי שקוראים אותן (קרי).</p>
     <p><b>שינויים:</b> הטקסט חולק למסכים, הוסרו טעמי המקרא וכוונות בניקוד השם, ותוקנו טעויות ניקוד בודדות.</p>
     <p><b>ההלכות:</b> שולחן ערוך, משנה ברורה, כף החיים, בן איש חי ופניני הלכה.</p>
-    <p><b>התמונות, חתוכות, מוויקישיתוף:</b> זריחה בים המלח, Grauesel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. עננים בזריחה, ישראל פוגל, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. תפילין בירושלים, Benjamín Núñez González, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. שקיעה בתל אביב, Josh Adamski, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. חומות ירושלים בלילה, Navot Miller, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. שדה חיטה בחולה, H20, נחלת הכלל. סל ענבים, Davidbena, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. זריחה בירושלים (גם הצבעים תוקנו), Ricardo Tulio Gandelman, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. נטילת ידיים, PxHere, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. ירח מעל גג, W.carter, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ברק עם שחר, דוידי ורדי, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. כביש בנגב, Mboesch, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. מים נמזגים לכוס, USEPA, נחלת הכלל. תמונות ברישיון BY-SA נשארות באותו רישיון גם אחרי החיתוך.</p>
+    <p><b>התמונות, חתוכות, מוויקישיתוף:</b> זריחה בים המלח, Grauesel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. עננים בזריחה, ישראל פוגל, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. תפילין בירושלים, Benjamín Núñez González, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. שקיעה בתל אביב, Josh Adamski, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. חומות ירושלים בלילה, Navot Miller, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. שדה חיטה בחולה, H20, נחלת הכלל. סל ענבים, Davidbena, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. זריחה בירושלים (גם הצבעים תוקנו), Ricardo Tulio Gandelman, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. נטילת ידיים, PxHere, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. ירח מעל גג, W.carter, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ברק עם שחר, דוידי ורדי, פיקיוויקי, <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>. כביש בנגב, Mboesch, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. מים נמזגים לכוס, USEPA, נחלת הכלל. מפל בעין גדי, Jan Helebrant, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. תמונות ברישיון BY-SA נשארות באותו רישיון גם אחרי החיתוך.</p>
     <p><b>הגופנים:</b> Frank Ruhl Libre ו-Assistant, ברישיון SIL Open Font.</p>
     <p>בעמוד הזה מופיע שם השם. אם מדפיסים אותו, נוהגים בדף בכבוד.</p>`);
 
@@ -297,6 +302,60 @@ const sw = (label, on, attr, small = "") => `<button role="switch" aria-checked=
 function nusSheet(after) {
   openSheet(`<h2>נוסח</h2><p class="cap">הבחירה נשמרת במכשיר הזה.</p><div class="opts">${pairs(NUS).map(([k, v]) => `<button data-nus="${k}" aria-pressed="${k === nus}"><span>${v}<small>${NUS_NOTE[k]}</small></span>${k === nus ? '<span class="tick">✓</span>' : ""}</button>`).join("")}</div>`,
     el => el.querySelectorAll("[data-nus]").forEach(b => b.onclick = () => { setNus(b.dataset.nus); sheet.close(); after(); }));
+}
+
+/* ---------- Psalms ---------- */
+/* The book is divided by the day of the Hebrew month. MONTH holds the first chapter of each day; chapter 119 is said over two days, 25 and 26 */
+const MONTH = [1, 10, 18, 23, 29, 35, 39, 44, 49, 55, 60, 66, 69, 72, 77, 79, 83, 88, 90, 97, 104, 106, 108, 113, 119, 119, 120, 135, 140, 145, 151], ALEF = "אבגדהוזחטיכלמנסעפצקרשת";
+const PSALMS = { file: "texts/tehillim-1.js" };             // sw.js finds the name here, to keep it for opening without internet
+/* a number in letters, up to 199. marks: with a geresh or gershayim */
+function gem(n, marks) {
+  const r = n % 100, s = (n > 99 ? "ק" : "") + (r === 15 ? "טו" : r === 16 ? "טז" : ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"][Math.floor(r / 10)] + (r % 10 ? ALEF[r % 10 - 1] : ""));
+  return !marks ? s : s.length > 1 ? s.slice(0, -1) + "״" + s.slice(-1) : s + "׳";
+}
+/* the days whose chapters are said today: the last day of a short month takes the 30th too */
+function psalmToday() {
+  const h = CAL.dayOf("meal", now());
+  return h.d === 29 && CAL.hebrew(h.n + 1).d === 1 ? [29, 30] : [h.d];
+}
+const psalmDay = (c, v) => c === 119 ? (v > 96 ? 26 : 25) : MONTH.filter(x => x <= c).length;
+function psalmRange(days) {
+  const d = days[0], a = MONTH[d - 1], b = MONTH[days[days.length - 1]] - 1;
+  return d === 25 ? "פרק קי״ט, א׳ עד ל׳" : d === 26 ? "פרק קי״ט, מ׳ עד ת׳" : `פרקים ${gem(a, 1)} עד ${gem(b, 1)}`;
+}
+/* a screen for each chapter, and for each letter of chapter 119. from: the number of its first verse */
+function psalmSlides(days) {
+  const out = [], add = (n, from, to, h) => out.push({ h, n, from, to, x: [{ t: window.TEHILLIM[n - 1].slice(from - 1, to).map((t, i) => `<small class="vs" data-v="${from + i}" aria-hidden="true">${gem(from + i)}</small>\u00a0${t}`).join(" ") }] });
+  days.forEach(d => {
+    if (d === 25 || d === 26) for (let k = d === 25 ? 0 : 12; k < (d === 25 ? 12 : 22); k++) add(119, k * 8 + 1, k * 8 + 8, `פרק קי״ט, אות ${ALEF[k]}׳`);
+    else for (let n = MONTH[d - 1]; n < MONTH[d]; n++) add(n, 1, window.TEHILLIM[n - 1].length, "פרק " + gem(n, 1));
+  });
+  return out;
+}
+/* above the first chapter: going on from where they stopped, and the list of chapters, which opens in its place */
+function psalmTop(days) {
+  const p = store.get("tehillim", null), ok = p && p.c >= 1 && p.c <= 150 && p.v >= 1;
+  return (ok ? `<button class="today" data-resume><span>להמשיך מפרק ${gem(p.c, 1)}${p.v > 1 ? ", פסוק " + gem(p.v, 1) : ""}</span>${arrow}</button>` : "") +
+    `<details class="fold chapters"><summary>${days.length > 1 ? "ימים כ״ט ול׳" : "יום " + CAL.letters(days[0])} בחודש, ${psalmRange(days)}<br><span class="ch">לבחירת פרק</span></summary><div class="in"><div class="picks">${Array.from({ length: 150 }, (x, i) => `<button data-c="${i + 1}" aria-label="פרק ${gem(i + 1, 1)}">${gem(i + 1)}</button>`).join("")}</div></div></details>`;
+}
+/* the text comes apart from the page, so that the siddur opens as fast as before */
+const waiting = [];
+function loadPsalms(then) {
+  if (window.TEHILLIM) { then(true); return; }
+  if (waiting.push(then) > 1) return;
+  const s = document.createElement("script"), end = () => waiting.splice(0).forEach(f => f(!!window.TEHILLIM));
+  s.onload = s.onerror = end; s.src = ROOT + PSALMS.file;
+  document.head.appendChild(s);
+}
+function psalmWait(failed) {
+  app.innerHTML = `<div class="reader"><div class="scene"><img src="${ROOT}img/falls.jpg" alt="" style="object-position:50% 60%"><span class="dim"></span><div class="bar"><a class="pill" href="#home">${arrowBack}חזרה</a></div></div>
+    <div class="view"><div class="slides"><section class="slide"><div class="mid fin"><h2 tabindex="-1">תהילים</h2><p>${failed ? "הפרקים לא נטענו. כדאי לבדוק את החיבור לאינטרנט." : "רגע, הפרקים נטענים…"}</p>${failed ? '<button class="btn first" data-again>לנסות שוב</button>' : ""}</div></section></div></div></div>`;
+  document.title = CARDS.tehillim.title;
+  const b = app.querySelector("[data-again]"); if (b) b.onclick = openPsalms;
+}
+function openPsalms() {
+  if (!window.TEHILLIM) psalmWait(false);
+  loadPsalms(ok => { if (shown === "tehillim") ok ? reader("tehillim") : psalmWait(true); });
 }
 
 /* ---------- reader ---------- */
@@ -373,18 +432,19 @@ function viewSheet(redraw) {
   });
 }
 function reader(id, at) {
-  const c = CARDS[id], { h, f } = dayFlags(id), day = TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
-  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="${ROOT}img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%", road: "50% 62%" }[c.scene] || "50% 50%"}">`;
-  const endHtml = c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
+  const ps = id === "tehillim", todays = ps && psalmToday(), days = ps && (at && at.days || todays), mine = ps && days.join() === todays.join(), after = ps && days[days.length - 1] % 30 + 1;
+  const c = CARDS[id], { h, f } = dayFlags(id), day = ps ? psalmSlides(days) : TEXTS[nus][id].filter(s => CAL.test(s.w, f)), list = id === "tefillin" && !guide ? day.map(unguided).filter(s => s.x.length) : day, n = list.length, S = SCENES[c.scene];
+  const drawn = S && S.paint, scene = drawn ? S.html(h.d) : S ? S("0 -26 200 113") : `<img src="${ROOT}img/${c.img}.jpg" alt="" style="object-position:${{ clouds: "50% 88%", tefillin: "50% 34%", wheat: "50% 62%", grapes: "50% 24%", water: "50% 55%", netila: "50% 42%", bed: "50% 50%", storm: "50% 6%", road: "50% 62%", falls: "50% 60%" }[c.scene] || "50% 50%"}">`;
+  const endHtml = ps ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">יישר כוח</h2><p>${after === 1 ? "סיימתם את ספר התהילים." : "סיימתם את " + psalmRange(days).replace("פרקים", "הפרקים") + "."}</p><button class="btn first" data-c="${MONTH[after - 1]}" data-from="${after === 26 ? 97 : 1}">להמשיך ל${psalmRange([after])}</button></div></section>` : c.end && n > 1 ? `<section class="slide"><div class="mid fin"><h2 tabindex="-1">${c.end.h}</h2><p>${c.end.p}</p>${(c.end.go || []).map(([to, t], i) => `<a class="btn${i ? "" : " first"}" href="#${to}">${t}</a>`).join("")}</div></section>` : "";
   const total = n + (endHtml ? 1 : 0), one = total === 1;
-  const top = (aside(id, h) ? `<p class="tip first">${aside(id, h)}</p>` : "") + (c.today ? todayLine(id, h, f) : "");
+  const top = (aside(id, h) ? `<p class="tip first">${aside(id, h)}</p>` : "") + (ps ? psalmTop(days) : c.today ? todayLine(id, h, f) : "");
   const pick = id === "shalosh" ? `<div class="picks" role="group" aria-label="מה אכלתם">${[["mez", "מזונות"], ["gef", "יין"], ["etz", "פירות שבעת המינים"], ["il", "הגפן או הפרי מהארץ"]].filter(([k]) => k !== "il" || picks.gef || picks.etz).map(([k, t]) => `<button data-pick="${k}" aria-pressed="${picks[k]}">${t}</button>`).join("")}</div>` : "";
   app.innerHTML = `<div class="reader${flow && !one ? " flow" : ""}">
     <div class="scene">${scene}${drawn ? "" : '<span class="dim"></span>'}
       <div class="bar"><a class="pill" href="#home">${arrowBack}חזרה</a><button class="pill" data-view aria-label="תצוגה וגודל טקסט"><span class="lg">א</span><span>א</span></button></div>
-      <button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button>${id === "tefillin" ? `<button class="which guide" data-guide>${eye}${guide ? "הסתרת הנחיות" : "הצגת הנחיות"}</button>` : ""}</div>
+      ${ps ? "" : `<button class="which" data-which aria-label="הנוסח הוא ${NUS[nus]}. לחיצה מחליפה נוסח">נוסח ${NUS[nus]}${down}</button>`}${id === "tefillin" ? `<button class="which guide" data-guide>${eye}${guide ? "הסתרת הנחיות" : "הצגת הנחיות"}</button>` : ""}</div>
     ${one ? "" : '<div class="track" aria-hidden="true"><i></i></div>'}
-    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
+    <div class="view"><div class="slides" tabindex="0" role="group" aria-label="${c.title}">${list.map((s, i) => slideHtml(s, f, i ? "" : top, ps || GUIDES.includes(id) || !s.x.some(y => y.t || y.o))).join("")}${endHtml}</div></div>
     <div class="foot">${one ? '<button class="next">אמרתי</button>' : '<button class="prev">הקודם</button><button class="count" aria-label="תוכן התפילה"></button><button class="next">הבא</button>'}</div>
   </div>`;
   document.title = c.title;
@@ -418,9 +478,10 @@ function reader(id, at) {
         const last = endHtml && i === n;
         cnt.innerHTML = last ? "סיימתם" : `<u>${i + 1} מתוך ${n}</u>`;
         prv.disabled = i === 0;
-        if (last) markDone(id);
+        if (last && !ps) markDone(id);
+        if (last && mine) markDone(id);
         if (!flowing) kids.forEach((s, k) => { s.inert = k !== i; });
-        live.textContent = last ? c.end.h : list[i].h;
+        live.textContent = last ? ps ? "סיימתם" : c.end.h : list[i].h;
       }
     }
     label();
@@ -431,9 +492,23 @@ function reader(id, at) {
     if (flowing) COMPAT.dropTo(box, kids[i].offsetTop - box.offsetTop, behavior);
     else { kids[i].scrollTop = 0; COMPAT.slideTo(box, i * width(), behavior); }
   };
-  const redraw = () => { const t = list[Math.min(cur, n - 1)].h; reader(id, { h: t, i: cur }); };
+  /* Psalms: the chapter and the first verse on show. It is kept on the phone, for going on from there another day */
+  const verseAt = () => {
+    const k = kids[Math.min(cur, n - 1)], line = (flowing ? box : k).getBoundingClientRect().top + 4, s = list[Math.min(cur, n - 1)];
+    const v = [...k.querySelectorAll(".vs")].find(x => x.getBoundingClientRect().bottom > line);
+    return { c: s.n, v: v ? +v.dataset.v : s.to };
+  };
+  const keepPlace = () => {
+    if (!root.isConnected) return;
+    if (endHtml && cur === n) { store.set("tehillim", mine || after === 1 ? null : { c: MONTH[after - 1], v: after === 26 ? 97 : 1 }); return; }
+    const p = verseAt();
+    if (cur > 0 || p.v > list[0].from) store.set("tehillim", p);
+  };
+  const toVerse = (c, v) => { const d = psalmDay(c, v); reader(id, { c, v, to: 1, days: todays.includes(d) ? todays : [d] }); };
+  let resting = 0;
+  const redraw = () => { if (ps) { const p = cur < n ? verseAt() : null; reader(id, p ? { c: p.c, v: p.v, days } : { end: 1, days }); return; } const t = list[Math.min(cur, n - 1)].h; reader(id, { h: t, i: cur }); };
   let tick = 0;
-  const later = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (root.isConnected) paint(); }); };
+  const later = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (root.isConnected) paint(); }); if (ps) { clearTimeout(resting); resting = setTimeout(keepPlace, 300); } };
   box.addEventListener("scroll", later, { passive: true });
   kids.forEach(k => k.addEventListener("scroll", later, { passive: true }));
   root.addEventListener("toggle", later, true);
@@ -443,12 +518,18 @@ function reader(id, at) {
     if (one) { markDone(id); location.hash = "#home"; } else if (cur >= total - 1) location.hash = "#home"; else go(cur + 1);
   };
   if (prv) prv.onclick = () => go(cur - 1);
-  if (cnt) cnt.onclick = () => openSheet(`<h2>${c.title}</h2><div class="opts">${list.map((s, i) => `<button data-i="${i}"><span>${s.h}</span>${i === cur ? '<span class="tick">כאן</span>' : ""}</button>`).join("")}</div>`, el => {
+  if (ps) {
+    const fold = root.querySelector(".chapters"), on = root.querySelector("[data-resume]"), p = store.get("tehillim", null);
+    if (on) on.onclick = () => toVerse(p.c, p.v);
+    root.querySelectorAll("[data-c]").forEach(b => { b.onclick = () => toVerse(+b.dataset.c, +b.dataset.from || 1); });
+    cnt.setAttribute("aria-label", "בחירת פרק");
+    cnt.onclick = () => { fold.open = true; fold.setAttribute("open", ""); go(0, true); fold.querySelector("summary").focus({ preventScroll: true }); };      // the list is a part of the page, not a window
+  } else if (cnt) cnt.onclick = () => openSheet(`<h2>${c.title}</h2><div class="opts">${list.map((s, i) => `<button data-i="${i}"><span>${s.h}</span>${i === cur ? '<span class="tick">כאן</span>' : ""}</button>`).join("")}</div>`, el => {
     el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { sheet.close(); go(+b.dataset.i, true); });
     requestAnimationFrame(() => { const x = el.querySelector(`[data-i="${cur}"]`); if (x) { x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); } });
   });
   root.querySelector("[data-view]").onclick = () => viewSheet(redraw);
-  root.querySelector("[data-which]").onclick = () => nusSheet(redraw);
+  const wh = root.querySelector("[data-which]"); if (wh) wh.onclick = () => nusSheet(redraw);
   const gd = root.querySelector("[data-guide]"); if (gd) gd.onclick = () => { setGuide(!guide); redraw(); app.querySelector("[data-guide]").focus({ preventScroll: true }); };
   const td = root.querySelector("[data-today]"); if (td) td.onclick = () => todaySheet(id, redraw);
   root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const k = b.dataset.pick; picks[k] = !picks[k]; if (!picks.mez && !picks.gef && !picks.etz) picks[k] = true; reader(id, { pick: k, top: kids[0].scrollTop }); });
@@ -459,11 +540,15 @@ function reader(id, at) {
   };
   onSize = () => { if (!flowing) COMPAT.slideTo(box, cur * width(), "auto"); later(); };
   if (at) {                                                 // after a change of nusach or of the day: stay at the same place
-    if (at.pick) { kids[0].scrollTop = at.top; (root.querySelector(`[data-pick="${at.pick}"]`) || box).focus({ preventScroll: true }); }
+    if (ps) {
+      const i = at.end ? n : Math.max(0, list.findIndex(s => s.n === at.c && at.v >= s.from && at.v <= s.to));
+      go(i, true);
+      if (i < n && at.v > list[i].from) { const s = flowing ? box : kids[i], m = kids[i].querySelector(`[data-v="${at.v}"]`); if (m) s.scrollTop += m.getBoundingClientRect().top - s.getBoundingClientRect().top - 12; }
+    } else if (at.pick) { kids[0].scrollTop = at.top; (root.querySelector(`[data-pick="${at.pick}"]`) || box).focus({ preventScroll: true }); }
     else { const j = list.findIndex(s => s.h === at.h); go(at.i >= n ? n : j >= 0 ? j : Math.min(at.i, n - 1), true); }
   }
   paint();
-  if (!at) kids[0].querySelector("h2").focus({ preventScroll: true });
+  if (!at || at.to) kids[Math.min(cur, kids.length - 1)].querySelector("h2").focus({ preventScroll: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
 }
 /* keep the screen on during a prayer, where the browser allows it */
@@ -484,7 +569,7 @@ function route() {
   if (shown === "home") homeY = window.scrollY || 0;
   onKey = onSize = null; clearTimeout(nusTimer);
   if (sheet.open) sheet.close();
-  if (CARDS[id]) { shown = id; reader(id); keepAwake(true); }
+  if (CARDS[id]) { shown = id; if (id === "tehillim") openPsalms(); else reader(id); keepAwake(true); }
   else { const back = shown && shown !== "home"; shown = "home"; keepAwake(false); home(); window.scrollTo(0, back ? homeY : 0); if (back) app.querySelector("h1").focus({ preventScroll: true }); }
   if (id === "save") {                                      // a link that opens the steps. The address is cleaned, so that the saved icon opens the siddur itself
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -514,6 +599,7 @@ function renew() {
   return navigator.serviceWorker.ready.then(r => r.active.postMessage(location.href, [c.port2]));
 }
 addEventListener("load", () => {
+  setTimeout(() => loadPsalms(() => {}), 1500);              // behind the page, so that they are ready also if the connection is lost later
   try {
     const sw = navigator.serviceWorker;
     if (!sw || !/^http/.test(location.protocol)) return;

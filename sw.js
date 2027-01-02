@@ -22,7 +22,7 @@ function keep(door) {
     return box.match(ROOT).then(r => r ? r.text() : "").then(t => { last = needs(t); }).then(() => Promise.all(need.map(u => add(box, u).then(r => r.clone().text()))))
       .then(texts => box.put(ROOT, page).then(() => texts.join("\n")))
       .then(text => {
-        const more = all(text, /\bimg: "(\w+)"/g).map(x => ROOT + "img/" + x + ".jpg").concat(all(text, /url\((fonts\/[^)]+)\)/g).map(x => ROOT + x));
+        const more = all(text, /\bimg: "(\w+)"/g).map(x => ROOT + "img/" + x + ".jpg").concat(all(text, /url\((fonts\/[^)]+)\)/g).concat(all(text, /\bfile: "(texts\/[^"]+)"/g)).map(x => ROOT + x));
         const side = more.map(u => add(box, u).catch(() => {}));
         if (door && door !== ROOT) side.push(fetch(door, { cache: "no-cache" }).then(good).then(r => box.put(door, r)).catch(() => {}));
         return Promise.all(side);

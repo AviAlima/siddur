@@ -188,6 +188,11 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .picks button{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid var(--line);font-weight:700;font-size:var(--p16);background:var(--sheet)}
 .picks button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.vs{font-family:var(--ui);font-size:.55em;font-weight:600;color:var(--soft)}
+.chapters{margin:0 0 16px}
+.chapters .ch{text-decoration:underline;text-underline-offset:4px}
+.today+.chapters{margin-top:-6px}
+.chapters .picks button{min-width:54px;padding:0 6px}
 .foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px 12px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--sheet)}
 .next{flex:1 1 auto;min-height:56px;border-radius:28px;background:var(--sun);color:var(--on-sun);font-weight:700;font-size:20px;white-space:nowrap}
 .prev{flex:0 0 auto;min-height:56px;padding:0 17px;border-radius:28px;font-weight:700;border:1px solid var(--line)}

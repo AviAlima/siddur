@@ -38,12 +38,13 @@ Effects, animations and pictures may be simpler on an old phone. These five may 
 - **Do not change the prayer texts** unless asked to.
 - **One siddur, several doors.** Each folder in `custom/` (such as `custom/shem-tov/`) opens this same siddur with other names. It holds only the names and its own manifest, and reads the list of scripts and styles from the main `index.html`. Never copy code into it. In `app.js` every picture path starts with `ROOT`, and links between screens stay `#id`, so that a reader never falls out to the main address and its names. Check the main address and a door in every release. `good-neighbors/` only sends an early link on to `custom/shem-tov/`.
 - **Opening without internet** is done by `sw.js`. It finds the files to keep by reading `index.html`, `style.css` and the `img: "name"` entries of `app.js`, so there is no list to update. Pictures and fonts are kept by name: to replace one, give it a new name. Never delete `sw.js`; its head says how to switch it off.
+- **Psalms** come in a file of their own, loaded behind the page so that the siddur opens as fast as before, and kept by name for opening without internet: if the text changes, give the file a new name. The card opens on the chapters of the day, worked out from the clock. Only the place where the reader stopped is stored (`siddur.tehillim`: chapter and verse), and it is offered as a line inside the page. No windows and no questions there.
 - **Raise `?v=` in `index.html`** for every script or style file that changed.
 
 ## Checks before each release
 
 1. Every script parses as ES2015.
-2. All thirteen prayers open in all three versions (edot, ashk, sfard), with no errors.
+2. All thirteen prayers open in all three versions (edot, ashk, sfard), with no errors. In Psalms: all 150 chapters, each day of the month, the last day of a short month, and going on from the same verse.
 3. Safari as well as Chrome: a pass in Chrome alone does not count.
 4. A simulated old iPhone and old Android, built from the **current** code, at 320px wide. A modern function that holds a variable must fail there as it does on a real phone, not just be deleted. Measure the text at every size and compare it with a new phone.
 5. A computer screen, and dark mode.
